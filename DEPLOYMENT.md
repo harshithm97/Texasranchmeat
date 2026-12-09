@@ -43,3 +43,7 @@ Do not delete or alter MX, TXT, or other existing records; they may support emai
 ## Supabase setup still required
 
 Create a Supabase project, then configure the schema, Auth providers, Row Level Security policies, and any Edge Functions. Store only the public anon/publishable key in the frontend; keep service-role credentials server-side. A Supabase project URL and publishable key have been supplied in the project conversation but are not yet wired into the application. Configure the client, schema, Auth, RLS, and Edge Functions before production. Do not commit any service-role key or WhatsApp provider token.
+
+## WhatsApp Business
+
+The WhatsApp inbox, automation, webhook, and sending functions are part of this same `main` branch. Follow `WHATSAPP.md` to apply the WhatsApp migration, deploy the Edge Functions, set Meta secrets in Supabase, connect the webhook, and enable the storefront chat button.

@@ -1,0 +1,11 @@
+# Supabase project configuration for Texas Ranch Meat.
+# The Meta webhook cannot present a Supabase JWT, so JWT verification is off
+# for that function only; it authenticates Meta deliveries with the
+# X-Hub-Signature-256 HMAC signature. whatsapp-send keeps JWT verification on
+# and additionally requires an admin_users row.
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.whatsapp-send]
+verify_jwt = true

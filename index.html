@@ -111,5 +111,6 @@ $("placeOrderBtn").onclick=async()=>{const msg=$("checkoutMessage");if(!user||!p
 async function init(){try{user=await requireUser();if(user){profile=await getProfile(user.id);if(profile?.full_name){await checkAdmin();renderCustomer();}else openAuth();}}catch(e){console.warn("Customer session unavailable",e);}await loadCatalog();}
 init().catch(e=>{$("catalogNotice").hidden=false;$("catalogNotice").textContent="The catalogue could not load: "+e.message;});
 </script>
+<script type="module" src="./js/whatsapp-chat.js"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("PWA service worker registration failed", error))); }</script>
 </body></html>
