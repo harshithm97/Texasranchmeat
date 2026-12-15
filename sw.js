@@ -1,5 +1,5 @@
-const CACHE_NAME = "trm-shell-v3";
-const APP_SHELL = ["/", "/index.html", "/css/styles.css", "/js/supabase.js", "/assets/logo.svg", "/profile/", "/orders/", "/admin/", "/terms/", "/privacy/"];
+const CACHE_NAME = "trm-shell-v4";
+const APP_SHELL = ["/", "/index.html", "/css/styles.css", "/css/experience.css", "/js/storefront-experience.js", "/js/supabase.js", "/assets/logo.svg", "/profile/", "/orders/", "/admin/", "/terms/", "/privacy/"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
