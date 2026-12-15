@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#183524">
+<meta name="theme-color" content="#17291f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Texas Ranch Meat">
@@ -10,42 +10,43 @@
 <link rel="apple-touch-icon" href="/assets/logo.svg"><meta name="description" content="Texas Ranch Meat — premium goat and chicken, ranch-quality cuts and Sunday delivery across our Dallas service area.">
 <title>Texas Ranch Meat | Premium Goat & Chicken</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="storefront">
+<div class="announcement-bar"><span>THE RANCH STANDARD</span><span>Premium goat & chicken · Sunday delivery across our Dallas service area</span><a href="#delivery">Delivery details ↗</a></div>
 <header id="siteHeader" class="ranch-header">
- <a href="/" class="brand-link"><img src="assets/logo.svg" alt="Texas Ranch Meat" class="brand-logo"><span>Texas Ranch Meat</span></a>
- <nav class="ranch-nav" aria-label="Main navigation"><a href="#shop">Shop</a><a href="#promise">Our Promise</a><a href="#delivery">Delivery</a><button id="openLogin" class="btn btn-sage btn-sm">Login / Sign up</button></nav>
+ <a href="/" class="brand-link"><img src="assets/logo.svg" alt="Texas Ranch Meat" class="brand-logo"><span class="brand-wordmark">TEXAS RANCH <i>MEAT CO.</i></span></a>
+ <nav class="ranch-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#promise">Our standard</a><a href="#delivery">Delivery</a><button id="openLogin" class="btn btn-sage btn-sm">Account <span aria-hidden="true">↗</span></button><a class="nav-bag" href="#basket" aria-label="View basket">BAG <span>＋</span></a></nav>
 </header>
 <main>
 <section class="home-hero">
- <div class="hero-photo" role="img" aria-label="Premium fresh goat and chicken prepared for a family meal"></div>
- <div class="hero-shade"></div>
+ <div class="hero-photo" role="img" aria-label="Beautifully prepared premium cuts for a family table"></div><div class="hero-shade"></div>
  <div class="hero-inner">
   <div class="hero-copy">
-   <span class="eyebrow"><span class="eyebrow-dot"></span> TEXAS QUALITY. RANCH-ROOTED.</span>
-   <h1>Good meat.<br><em>Good roots.</em><br>Delivered.</h1>
-   <p>Premium goat and chicken cuts, carefully selected for the meals that bring everyone to the table. Shop the ranch collection and get Sunday delivery across our Dallas service area.</p>
-   <div class="hero-actions"><a class="btn btn-brass" href="#shop">Shop the collection <span aria-hidden="true">→</span></a><button id="heroLogin" class="btn btn-outline-light">My account</button></div>
-   <div class="hero-proof"><span>✦ Quality cuts</span><span>✦ Clear pricing</span><span>✦ Sunday delivery</span></div>
+   <span class="eyebrow"><span class="eyebrow-dot"></span> A HIGHER STANDARD OF EVERYDAY</span>
+   <h1>Bring home<br><em>the good</em><br>stuff.</h1>
+   <p>Thoughtfully selected goat and chicken cuts for the meals that mean more. Know what you’re getting, love what you’re cooking, and make room at the table.</p>
+   <div class="hero-actions"><a class="btn btn-brass" href="#shop">Explore the collection <span aria-hidden="true">↗</span></a><button id="heroLogin" class="btn btn-outline-light">Your account</button></div>
+   <div class="hero-proof"><span>01 / Carefully selected</span><span>02 / Clear, honest pricing</span><span>03 / Local Sunday delivery</span></div>
   </div>
-  <div class="hero-mark"><img src="assets/logo.svg" alt="Texas Ranch Meat ranch emblem"><span>RAISED ON QUALITY</span></div>
+  <div class="hero-side-note"><span class="side-note-rule"></span><span>FROM THE RANCH<br>TO YOUR TABLE</span><img src="assets/logo.svg" alt="Texas Ranch Meat emblem"><small>GOAT · CHICKEN · GOOD FOOD</small></div>
  </div>
- <div class="hero-bottomline"><span>GOAT & CHICKEN SPECIALISTS</span><span>PROUDLY SERVING THE DALLAS AREA</span></div>
+ <div class="hero-bottomline"><span>THE TEXAS RANCH MEAT EDIT</span><span>MADE FOR THE TABLE, NOT THE SHOW</span></div>
+ <a class="hero-scroll" href="#shop"><span>SCROLL TO DISCOVER</span><b>↓</b></a>
 </section>
-<section class="trust-strip" id="promise">
+<section class="trust-strip" id="promise" aria-label="The Texas Ranch Meat standard">
  <div><span class="trust-icon">✦</span><strong>Curated cuts</strong><small>Goat and chicken essentials</small></div>
  <div><span class="trust-icon">♧</span><strong>Honest pricing</strong><small>Know your price per pound</small></div>
  <div><span class="trust-icon">⌖</span><strong>Local delivery</strong><small>Sunday delivery in our service area</small></div>
  <div><span class="trust-icon">♡</span><strong>Family table first</strong><small>Made for meals worth sharing</small></div>
 </section>
 <section class="catalog-section" id="shop">
- <div class="section-heading"><div><span class="eyebrow dark-eyebrow">THE RANCH COLLECTION</span><h2>Choose your cut.</h2><p>Explore our current selection of goat and chicken. Stock and prices are updated by our ranch team.</p></div><div class="catalog-tools"><span id="catalogCount" class="catalog-count">Loading today's selection…</span><button id="openLoginShop" class="btn btn-secondary btn-sm">Customer login</button></div></div>
+ <div class="section-heading"><div><span class="eyebrow dark-eyebrow">THE RANCH COLLECTION / 01</span><h2>Good cuts.<br><em>Great meals.</em></h2><p>Meet the cuts that make the meal. Explore goat and chicken, with current pricing and availability straight from our catalogue.</p></div><div class="catalog-tools"><span id="catalogCount" class="catalog-count">Loading today's selection…</span><button id="openLoginShop" class="btn btn-secondary btn-sm">Customer login</button></div></div>
  <div id="catalogNotice" class="catalog-notice" role="status" hidden></div>
  <div id="publicProductGrid" class="public-product-grid"><div class="catalog-loading">Preparing the ranch collection…</div></div>
 </section>
-<section class="basket-section" id="basket" hidden><div class="basket-panel"><span class="eyebrow dark-eyebrow">YOUR ORDER</span><h2>Your ranch basket</h2><p>Review your selected cuts before placing your Sunday delivery order.</p><div id="basketItems"></div><div id="basketTotals" class="basket-totals"></div><div class="basket-actions"><label>Payment method<select id="paymentMethod"><option>Zelle</option><option>Venmo</option><option>Cash on Sunday</option><option>Card</option></select></label><button id="placeOrderBtn" class="btn btn-sage">Place Sunday order</button></div><p id="checkoutMessage" role="status"></p></div></section>
+<section class="basket-section" id="basket" hidden><div class="basket-panel"><span class="eyebrow dark-eyebrow">YOUR SELECTION / CHECKOUT</span><h2>Your basket.</h2><p>Review your selected cuts before placing your Sunday delivery order.</p><div id="basketItems"></div><div id="basketTotals" class="basket-totals"></div><div class="basket-actions"><label>Payment method<select id="paymentMethod"><option>Zelle</option><option>Venmo</option><option>Cash on Sunday</option><option>Card</option></select></label><button id="placeOrderBtn" class="btn btn-sage">Place Sunday order</button></div><p id="checkoutMessage" role="status"></p></div></section>
 <section class="ranch-journey" id="ranchJourney" aria-label="A little ranch journey">
  <div class="journey-copy"><span class="eyebrow dark-eyebrow">A LITTLE RANCH LIFE</span><h2>Good things grow<br>at their own pace.</h2><p>Take a moment on the ranch. As you explore, our curious crew makes its way home to the barn.</p><span class="journey-hint">KEEP SCROLLING <span aria-hidden="true">↓</span></span></div>
  <div class="ranch-landscape" id="ranchLandscape">
@@ -57,11 +58,11 @@
   <div class="journey-progress"><span id="journeyProgress"></span></div>
  </div>
 </section>
-<section class="ranch-story">
+<section class="ranch-story" id="ranchStory">
  <div class="story-logo"><img src="assets/logo.svg" alt="Texas Ranch Meat logo"></div>
- <div><span class="eyebrow">A BETTER WAY TO STOCK YOUR KITCHEN</span><h2>From our ranch mindset<br>to your family table.</h2><p>We keep it focused: goat and chicken, thoughtfully selected and simply presented. No clutter, no guesswork — just the cuts you came for, transparent pack weights, and straightforward ordering.</p><a href="#shop" class="text-link">Explore the collection <span>→</span></a></div>
+ <div><span class="eyebrow">THE WAY WE SEE IT / 02</span><h2>Less fuss.<br><em>More around the table.</em></h2><p>We keep it focused: goat and chicken, thoughtfully selected and simply presented. No clutter, no guesswork — just the cuts you came for, transparent pack weights, and straightforward ordering.</p><a href="#shop" class="text-link">Explore the collection <span>→</span></a></div>
 </section>
-<section class="delivery-band" id="delivery"><div><span class="eyebrow">PLAN YOUR SUNDAY</span><h2>Your next family meal<br>starts right here.</h2><p>Orders are prepared for Sunday delivery within our Dallas-area service zone. Create your customer profile now; you can add delivery details later before checkout.</p></div><a class="btn btn-brass" href="#shop">Browse available cuts</a></section>
+<section class="delivery-band" id="delivery"><div><span class="eyebrow">DELIVERY, MADE SIMPLE / 03</span><h2>Make Sunday<br><em>something special.</em></h2><p>Orders are prepared for Sunday delivery within our Dallas-area service zone. Create your customer profile now; you can add delivery details later before checkout.</p></div><a class="btn btn-brass" href="#shop">Browse available cuts</a></section>
 </main>
 <section id="authSection" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
  <div class="card auth-gate-card auth-modal">
