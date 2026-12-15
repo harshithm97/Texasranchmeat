@@ -46,6 +46,17 @@
  <div id="publicProductGrid" class="public-product-grid"><div class="catalog-loading">Preparing the ranch collection…</div></div>
 </section>
 <section class="basket-section" id="basket" hidden><div class="basket-panel"><span class="eyebrow dark-eyebrow">YOUR ORDER</span><h2>Your ranch basket</h2><p>Review your selected cuts before placing your Sunday delivery order.</p><div id="basketItems"></div><div id="basketTotals" class="basket-totals"></div><div class="basket-actions"><label>Payment method<select id="paymentMethod"><option>Zelle</option><option>Venmo</option><option>Cash on Sunday</option><option>Card</option></select></label><button id="placeOrderBtn" class="btn btn-sage">Place Sunday order</button></div><p id="checkoutMessage" role="status"></p></div></section>
+<section class="ranch-journey" id="ranchJourney" aria-label="A little ranch journey">
+ <div class="journey-copy"><span class="eyebrow dark-eyebrow">A LITTLE RANCH LIFE</span><h2>Good things grow<br>at their own pace.</h2><p>Take a moment on the ranch. As you explore, our curious crew makes its way home to the barn.</p><span class="journey-hint">KEEP SCROLLING <span aria-hidden="true">↓</span></span></div>
+ <div class="ranch-landscape" id="ranchLandscape">
+  <div class="landscape-sun"></div><div class="landscape-cloud cloud-one"></div><div class="landscape-cloud cloud-two"></div>
+  <div class="distant-hills"></div><div class="near-hills"></div>
+  <div class="ranch-barn" aria-label="Red ranch barn"><div class="barn-roof"></div><div class="barn-body"><div class="barn-door"></div><div class="barn-window"></div></div><div class="barn-sign">HOME</div></div>
+  <div class="ranch-fence fence-one"></div><div class="ranch-fence fence-two"></div>
+  <div class="ranch-animal goat-one" aria-label="Goat">🐐</div><div class="ranch-animal goat-two" aria-label="Goat">🐐</div><div class="ranch-animal chicken-one" aria-label="Chicken">🐓</div><div class="ranch-animal chicken-two" aria-label="Chicken">🐔</div>
+  <div class="journey-progress"><span id="journeyProgress"></span></div>
+ </div>
+</section>
 <section class="ranch-story">
  <div class="story-logo"><img src="assets/logo.svg" alt="Texas Ranch Meat logo"></div>
  <div><span class="eyebrow">A BETTER WAY TO STOCK YOUR KITCHEN</span><h2>From our ranch mindset<br>to your family table.</h2><p>We keep it focused: goat and chicken, thoughtfully selected and simply presented. No clutter, no guesswork — just the cuts you came for, transparent pack weights, and straightforward ordering.</p><a href="#shop" class="text-link">Explore the collection <span>→</span></a></div>
@@ -56,7 +67,7 @@
  <div class="card auth-gate-card auth-modal">
   <button type="button" class="modal-close" id="closeAuth" aria-label="Close login">×</button>
   <span class="badge">CUSTOMER ACCOUNT</span><h2 id="authTitle">Welcome to the ranch.</h2>
-  <p id="authDescription">Enter your mobile number to continue. WhatsApp verification will be enabled after our WhatsApp Business setup is complete.</p>
+  <p id="authDescription">Enter your mobile number to continue. Your account is ready for phone-based access. Additional verification will be introduced in a later release.</p>
   <form id="phoneForm"><div class="form-group"><label for="phoneInput">Mobile phone number</label><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="(949) 295-4650" required></div>
    <label class="consent-row"><input id="termsConsent" type="checkbox" required><span>I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
    <button class="btn btn-sage btn-wide" type="submit">Continue</button>
@@ -70,7 +81,7 @@
    <div class="row form-actions"><button type="submit" class="btn btn-sage">Create my profile</button><button type="button" id="cancelProfile" class="btn btn-secondary">Back</button></div>
   </form>
   <p id="authMessage" role="status" aria-live="polite"></p>
-  <p class="auth-footnote">Phone numbers are not verified yet. WhatsApp account recovery will be enabled after setup.</p>
+  <p class="auth-footnote">Phone numbers are not verified yet. Additional account recovery options will be introduced in a later release.</p>
  </div>
 </section>
 <section id="customerDock" class="customer-dock" hidden><div><strong id="dockGreeting">Welcome</strong><span>You're signed in to Texas Ranch Meat.</span></div><div class="dock-links"><a href="/orders/">My orders</a><a href="/profile/">My profile</a><a id="dockAdmin" href="/admin/" hidden>Ranch admin</a><button id="signOut" class="btn btn-secondary btn-sm">Sign out</button></div></section>
@@ -111,6 +122,6 @@ $("placeOrderBtn").onclick=async()=>{const msg=$("checkoutMessage");if(!user||!p
 async function init(){try{user=await requireUser();if(user){profile=await getProfile(user.id);if(profile?.full_name){await checkAdmin();renderCustomer();}else openAuth();}}catch(e){console.warn("Customer session unavailable",e);}await loadCatalog();}
 init().catch(e=>{$("catalogNotice").hidden=false;$("catalogNotice").textContent="The catalogue could not load: "+e.message;});
 </script>
-<script type="module" src="./js/whatsapp-chat.js"></script>
+<script type="module" src="./js/ranch-motion.js"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("PWA service worker registration failed", error))); }</script>
 </body></html>
