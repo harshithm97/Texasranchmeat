@@ -20,4 +20,11 @@
   const header = document.querySelector("#siteHeader, .ranch-header");
   if (header) header.insertAdjacentElement("afterend", nav);
   else document.body.insertBefore(nav, document.body.firstChild);
+  if (path === "/admin") {
+    const adminNav = document.createElement("nav");
+    adminNav.className = "trm-admin-wayfinding";
+    adminNav.setAttribute("aria-label", "Ranch admin sections");
+    adminNav.innerHTML = '<a href="#admin-catalog">01 · Catalogue & stock</a><a href="#admin-orders">02 · Order pipeline</a><a href="#admin-payments">03 · Payments</a>';
+    nav.insertAdjacentElement("afterend", adminNav);
+  }
 })();
