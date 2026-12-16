@@ -3,7 +3,7 @@
 <body><header id="siteHeader" class="ranch-header"><a href="/" class="brand-link"><img src="../assets/logo.svg" class="brand-logo" alt="Texas Ranch Meat"><span>Texas Ranch Meat</span></a><nav class="ranch-nav"><a href="/">Storefront</a><a href="/orders/">Orders</a><a href="/profile/">Profile</a><button id="signOut" class="btn btn-secondary btn-sm">Sign out</button></nav></header>
 <main class="container"><section class="card"><span class="eyebrow dark-eyebrow">RANCH OPERATIONS</span><h1>Admin workspace</h1><p>Manage your live meat catalogue, inventory, orders and payments. Changes to products are reflected in the storefront immediately.</p><div id="adminMessage" role="status" style="margin-top:1rem">Checking administrator access…</div></section>
 <div id="adminApp" hidden>
-<section class="card"><div class="admin-section-head"><div><h2>Product catalogue &amp; stock</h2><p>Add new cuts, update prices and pack sizes, manage stock, or remove items from the storefront.</p></div><button id="newProductBtn" class="btn btn-sage">＋ Add product</button></div>
+<section class="card" id="admin-catalog"><div class="admin-section-head"><div><h2>Product catalogue &amp; stock</h2><p>Add new cuts, update prices and pack sizes, manage stock, or remove items from the storefront.</p></div><button id="newProductBtn" class="btn btn-sage">＋ Add product</button></div>
 <form id="productForm" class="product-editor" hidden><h3 id="productFormTitle">Add a product</h3><input type="hidden" id="productId"><div class="editor-grid">
 <div class="form-group"><label for="productName">Product name</label><input id="productName" required maxlength="120" placeholder="e.g. Goat Shoulder Cut"></div>
 <div class="form-group"><label for="productCategory">Category</label><select id="productCategory"><option value="goat">Goat</option><option value="chicken">Chicken</option></select></div>
@@ -13,8 +13,8 @@
 <div class="form-group"><label for="productActive">Storefront visibility</label><select id="productActive"><option value="true">Visible in store</option><option value="false">Hidden / removed from store</option></select></div>
 </div><div class="editor-actions"><button class="btn btn-sage" type="submit">Save product</button><button class="btn btn-secondary" type="button" id="cancelProduct">Cancel</button></div></form>
 <div class="inventory-summary" id="inventorySummary"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Price / lb</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></section>
-<section class="card"><h2>Order pipeline</h2><div id="ordersBoard" class="grid-4" style="margin-top:1rem"></div></section>
-<section class="card"><h2>Payment tracking</h2><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Save</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
+<section class="card" id="admin-orders"><h2>Order pipeline</h2><div id="ordersBoard" class="grid-4" style="margin-top:1rem"></div></section>
+<section class="card" id="admin-payments"><h2>Payment tracking</h2><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Save</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
 </div></main><footer class="ranch-footer"><img src="../assets/logo.svg" alt="Texas Ranch Meat logo" class="footer-logo"><div class="footer-brand">TEXAS RANCH MEAT</div><div>Admin contact: <a href="tel:+19492954650">949-295-4650</a></div></footer>
 <script type="module">
 import {supabase,requireUser,signOut} from "../js/supabase.js";
