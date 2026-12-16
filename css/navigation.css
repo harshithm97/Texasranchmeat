@@ -1,0 +1,19 @@
+/* TRM multi-page wayfinding and page-system refresh */
+.trm-wayfinding{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);padding:11px 20px;background:#f6f2e9;border-top:1px solid #e6dfd1;border-bottom:1px solid #ded5c5;box-shadow:0 8px 22px #18291d0b}
+.trm-wayfinding-label{font:700 9px/1 var(--sans,Arial,sans-serif);letter-spacing:.18em;color:#8c795c;white-space:nowrap}
+.trm-wayfinding a{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;color:#425044;text-decoration:none;font:600 11px/1.2 var(--sans,Arial,sans-serif);letter-spacing:.045em;border-bottom:2px solid transparent;transition:color .2s,border-color .2s,background .2s}
+.trm-wayfinding a:hover{color:#9b713d;background:#ebe5d8}
+.trm-wayfinding a[aria-current=page]{color:#20382a;border-color:#b58b52}
+.trm-wayfinding .trm-step{display:grid;place-items:center;width:21px;height:21px;border:1px solid #cfc4b1;border-radius:50%;font-size:9px;color:#8a785c}
+.trm-wayfinding a[aria-current=page] .trm-step{background:#20382a;border-color:#20382a;color:#f8f2e5}
+.trm-wayfinding .trm-nav-shop{color:#9b713d}
+body:not(.storefront) main.container{width:min(1160px,calc(100% - 40px));margin:clamp(30px,5vw,68px) auto;min-height:58vh}
+body:not(.storefront) main.container>section.card:first-child{padding:clamp(24px,4vw,48px);border:1px solid #e6dfd2;border-radius:8px;background:linear-gradient(135deg,#fffdf8 0%,#f6f2e9 100%);box-shadow:0 18px 50px #1a2b1e0b}
+body:not(.storefront) main.container>section.card:first-child h1{font:600 clamp(30px,4vw,48px)/1.08 var(--serif,Georgia,serif);letter-spacing:-.035em;color:#20382a;margin:.5rem 0 1rem}
+body:not(.storefront) main.container>section.card:first-child h1 em{color:#a47b48}
+body:not(.storefront) main.container>section.card:first-child>p{max-width:720px;line-height:1.75;color:#70766c}
+body:not(.storefront) main.container>section.card+section.card,body:not(.storefront) main.container>#adminApp>section.card{margin-top:22px}
+body:not(.storefront) main.container .card{border-radius:7px}
+body:not(.storefront) .ranch-footer{margin-top:70px}
+@media(max-width:700px){.trm-wayfinding{justify-content:flex-start;overflow-x:auto;gap:8px;padding:9px 12px;scrollbar-width:none}.trm-wayfinding::-webkit-scrollbar{display:none}.trm-wayfinding-label{display:none}.trm-wayfinding a{flex:0 0 auto;padding:8px 9px}.trm-wayfinding .trm-step{width:19px;height:19px}body:not(.storefront) main.container{width:min(100% - 24px,1160px);margin:24px auto 44px}}
+@media(prefers-reduced-motion:reduce){.trm-wayfinding a{transition:none}}
