@@ -54,11 +54,11 @@ export function addCartItem(cart, product) {
   };
 }
 
-export function distanceMilesFromLewisville(latitude, longitude) {
+export function distanceMilesFrom75063(latitude, longitude) {
   const lat = Number(latitude), lon = Number(longitude);
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return Infinity;
   const radians = value => value * Math.PI / 180;
-  const dLat = radians(lat - 33.0463), dLon = radians(lon + 96.9941);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(33.0463)) * Math.cos(radians(lat)) * Math.sin(dLon / 2) ** 2;
+  const dLat = radians(lat - 32.917), dLon = radians(lon + 96.972);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(32.917)) * Math.cos(radians(lat)) * Math.sin(dLon / 2) ** 2;
   return 3958.7613 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
 }
