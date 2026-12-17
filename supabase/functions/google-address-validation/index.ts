@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     } else if (action === "confirm") {
       const candidate = body?.candidate;
       if (!candidate || !Array.isArray(candidate.addressLines) || !candidate.addressLines.length) {
-        return json({ message: "The address suggestion is missing. Validate the address again." }, 400);
+        return json({ message: "The address suggestion is missing. Validate the address again." }, 400, origin);
       }
       address = {
         regionCode: "US",
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
         postalCode: String(candidate.zip || "").trim(),
       };
     } else {
-      return json({ message: "Unsupported address verification action." }, 400);
+      return json({ message: "Unsupported address verification action." }, 400, origin);
     }
 
     const googleResponse = await fetch("https://addressvalidation.googleapis.com/v1:validateAddress?key=" + encodeURIComponent(googleKey), {
