@@ -14,15 +14,13 @@ export async function requireUser() {
   return data?.user || null;
 }
 export async function getProfile(userId) {
-  const { data, error } = await supabase.from("profiles").select("id,phone,email,email_verified_at,full_name,address,zip,address_lat,address_lon,address_match,address_verified_at").eq("id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("id,phone,email,email_verified_at,full_name,address,zip,city,state,address_lat,address_lon,address_match,address_verified_at").eq("id", userId).maybeSingle();
   if (error) throw error;
   return data;
 }
 export async function saveProfile(profile) {
   const { data, error } = await supabase.from("profiles").update({
-    full_name: profile.full_name, address: profile.address, zip: profile.zip,
-    address_lat: profile.address_lat, address_lon: profile.address_lon,
-    address_match: profile.address_match, address_verified_at: profile.address_verified_at,
+    full_name: profile.full_name, address: profile.address, city: profile.city, state: profile.state, zip: profile.zip,
     updated_at: new Date().toISOString()
   }).eq("id", profile.id)
     .select("id,phone,email,email_verified_at,full_name,address,zip,address_lat,address_lon,address_match,address_verified_at").single();
