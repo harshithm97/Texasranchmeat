@@ -38,7 +38,8 @@ jobs:
           cp -R css js assets _site/
           cp -R orders profile admin _site/
           cp CNAME _site/CNAME
-          cp -R terms privacy _site/\n          cp -R contact support copyright _site/
+          cp -R terms privacy _site/
+          cp -R contact support copyright _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
