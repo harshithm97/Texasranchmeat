@@ -15,6 +15,8 @@ begin
    case when new.email_confirmed_at is not null then now() else null end)
  on conflict(id) do update set
    phone=coalesce(excluded.phone,public.profiles.phone), email=excluded.email,
+   full_name=coalesce(nullif(excluded.full_name,''),public.profiles.full_name),
+   address=coalesce(excluded.address,public.profiles.address), zip=coalesce(excluded.zip,public.profiles.zip),
    email_verified_at=case when new.email_confirmed_at is not null then coalesce(public.profiles.email_verified_at,now()) else null end,
    updated_at=now();
  return new;
