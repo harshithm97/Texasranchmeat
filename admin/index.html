@@ -20,7 +20,7 @@
 import {supabase,requireUser,getProfile,signOut} from "../js/supabase.js";
 
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const msg=$("adminMessage");let products=[],ordersCache=[],driverMap=null,driverRouteLayer=null;
+const msg=$("adminMessage");let products=[],ordersCache=[],driverMap=null,driverRouteLayer=null,driverMarkers=null;
 $("signOut").onclick=async()=>{await signOut();location.href="/";};
 function closeEditor(){$("productForm").hidden=true;$("productForm").reset();$("productId").value="";}
 function editProduct(p){$("productFormTitle").textContent="Edit product";$("productId").value=p.id;$("productName").value=p.name;$("productCategory").value=p.category;$("productWeight").value=p.weight_lb;$("productPrice").value=p.price_per_lb;$("productStock").value=p.stock;$("productActive").value=String(p.active);$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"center"});}
@@ -46,11 +46,11 @@ $("buildDriverRoute").onclick=async()=>{
   if(error)throw error;if(!data?.stops?.length||!data?.encodedPolyline)throw new Error(data?.message||"The route could not be optimized.");
   $("driverRouteSummary").hidden=false;$("driverRouteSummary").innerHTML='<h3>Optimized delivery sequence</h3><p><strong>'+data.distanceText+'</strong> total driving · <strong>'+data.durationText+'</strong> estimated drive time, plus delivery stops.</p><ol>'+data.stops.map(s=>'<li><strong>'+esc(s.name)+'</strong> — '+esc(s.address)+'</li>').join("")+'</ol><p>Route begins and ends in Lewisville. Recheck traffic and road conditions before departure.</p>';
   const points=decodeRoutePolyline(data.encodedPolyline);$("driverRouteMap").style.display="block";
-  if(!driverMap){driverMap=L.map("driverRouteMap");L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(driverMap);}
-  if(driverRouteLayer)driverMap.removeLayer(driverRouteLayer);
+  if(!driverMap){driverMap=L.map("driverRouteMap");L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(driverMap);driverMarkers=L.layerGroup().addTo(driverMap);}
+  if(driverRouteLayer)driverMap.removeLayer(driverRouteLayer);driverMarkers.clearLayers();
   driverRouteLayer=L.polyline(points,{weight:5}).addTo(driverMap);
-  L.marker([33.0463,-96.9941]).addTo(driverMap).bindPopup("Lewisville delivery hub");
-  data.stops.forEach((s,n)=>L.marker([s.latitude,s.longitude]).addTo(driverMap).bindPopup((n+1)+". "+s.name));
+  L.marker([33.0463,-96.9941]).addTo(driverMarkers).bindPopup("Lewisville delivery hub");
+  data.stops.forEach((s,n)=>L.marker([s.latitude,s.longitude]).addTo(driverMarkers).bindPopup((n+1)+". "+s.name));
   driverMap.fitBounds(driverRouteLayer.getBounds().pad(.12));setTimeout(()=>driverMap.invalidateSize(),100);
   const origin="33.0463,-96.9941",waypoints=data.stops.map(s=>s.latitude+","+s.longitude).join("|");
   const mapsUrl="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(origin)+"&waypoints="+encodeURIComponent(waypoints)+"&travelmode=driving";
