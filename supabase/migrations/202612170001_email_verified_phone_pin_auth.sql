@@ -10,8 +10,8 @@ as $$
 declare v_phone text;
 begin
  v_phone := coalesce(new.phone, nullif(new.raw_user_meta_data->>'phone',''));
- insert into public.profiles(id,phone,email,full_name,email_verified_at)
- values(new.id,v_phone,new.email,coalesce(new.raw_user_meta_data->>'full_name',''),
+ insert into public.profiles(id,phone,email,full_name,address,zip,email_verified_at)
+ values(new.id,v_phone,new.email,coalesce(new.raw_user_meta_data->>'full_name',''),coalesce(new.raw_user_meta_data->>'address',''),coalesce(new.raw_user_meta_data->>'zip',''),
    case when new.email_confirmed_at is not null then now() else null end)
  on conflict(id) do update set
    phone=coalesce(excluded.phone,public.profiles.phone), email=excluded.email,
@@ -32,8 +32,9 @@ begin
  return new;
 end; $$;
 drop trigger if exists trm_profile_identity_immutable on public.profiles;
-create trigger trm_profile_identity_immutable before update of phone,email,email_verified_at on public.profiles
-for each row execute function public.prevent_trm_identity_change();
+-- Only the Auth trigger may write identity columns. Customers can edit profile details only.
+revoke update on public.profiles from authenticated;
+grant update(full_name,address,zip,address_lat,address_lon,address_match,address_verified_at,updated_at) on public.profiles to authenticated;
 create table if not exists public.phone_pin_login_limits(
  identity_hash text primary key, attempts integer not null default 0,
  window_started_at timestamptz not null default now(), blocked_until timestamptz
