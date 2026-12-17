@@ -13,7 +13,7 @@ test("storefront release wires the premium experience and catalogue enhancer", a
   assert.match(html, /id="placeOrderBtn"/);
   assert.match(html, /id="phoneForm"/);
   assert.match(html, /id="profileCreateForm"/);
-  assert.match(html, /serviceWorker\.register\("/sw\.js"/);
+  assert.ok(html.includes('serviceWorker.register("/sw.js")'));
 });
 
 test("customer, admin and legal routes include the shared design system", async () => {
