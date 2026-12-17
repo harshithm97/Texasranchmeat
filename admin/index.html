@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranch Admin | Texas Ranch Meat</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/experience.css?v=trm-quickbasket-1"><link rel="stylesheet" href="../css/navigation.css?v=20261216"><link rel="stylesheet" href="../css/trm-rebuild.css?v=20261217"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranch Admin | Texas Ranch Meat</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/experience.css?v=trm-quickbasket-1"><link rel="stylesheet" href="../css/navigation.css?v=20261216"><link rel="stylesheet" href="../css/trm-rebuild.css?v=20261217"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script></head>
 <body><header id="siteHeader" class="ranch-header"><a href="/" class="brand-link"><img src="../assets/logo.svg" class="brand-logo" alt="Texas Ranch Meat"><span>Texas Ranch Meat</span></a><nav class="ranch-nav"><a href="/">Storefront</a><a href="/orders/">Orders</a><a href="/profile/">Profile</a><button id="signOut" class="btn btn-secondary btn-sm">Sign out</button></nav></header>
 <main class="container"><section class="card"><span class="eyebrow dark-eyebrow">RANCH OPERATIONS</span><h1>Admin workspace</h1><p>A dedicated operations workspace for the live catalogue, stock, customer orders, fulfillment and payment tracking.</p><div id="adminMessage" role="status" style="margin-top:1rem">Checking administrator access…</div></section>
 <div id="adminApp" hidden>
@@ -13,22 +13,57 @@
 <div class="form-group"><label for="productActive">Storefront visibility</label><select id="productActive"><option value="true">Visible in store</option><option value="false">Hidden / removed from store</option></select></div>
 </div><div class="editor-actions"><button class="btn btn-sage" type="submit">Save product</button><button class="btn btn-secondary" type="button" id="cancelProduct">Cancel</button></div></form>
 <div class="inventory-summary" id="inventorySummary"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Price / lb</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></section>
-<section class="card" id="admin-orders"><h2>Order pipeline</h2><div id="ordersBoard" class="grid-4" style="margin-top:1rem"></div></section>
+<section class="card" id="admin-delivery-route"><div class="admin-section-head"><div><span class="eyebrow dark-eyebrow">DELIVERY OPERATIONS</span><h2>Smart delivery route</h2><p>Choose eligible, verified orders to build an optimized driver route from Lewisville and back.</p></div><button id="buildDriverRoute" class="btn btn-sage">Optimize selected stops</button></div><p id="routeMessage" role="status">30-mile radius from Lewisville · Only eligible orders appear here.</p><div id="routeStopList" class="grid-2"></div><div id="driverRouteSummary" hidden style="margin-top:1rem"></div><div id="driverRouteMap" style="height:420px;border-radius:16px;margin-top:1rem;display:none"></div><div id="driverRouteLinks" style="margin-top:1rem"></div></section><section class="card" id="admin-orders"><h2>Order pipeline</h2><div id="ordersBoard" class="grid-4" style="margin-top:1rem"></div></section>
 <section class="card" id="admin-payments"><h2>Payment tracking</h2><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Save</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
 </div></main><footer class="ranch-footer"><img src="../assets/logo.svg" alt="Texas Ranch Meat logo" class="footer-logo"><div class="footer-brand">TEXAS RANCH MEAT</div><div>Admin support: <a href="mailto:orders@texasranchmeat.com">orders@texasranchmeat.com</a></div><small>© 2026 Texas Ranch Meat. All rights reserved. <a href="/copyright/">Copyright &amp; notices</a></small></footer>
 <script type="module">
 import {supabase,requireUser,getProfile,signOut} from "../js/supabase.js";
 
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const msg=$("adminMessage");let products=[];
+const msg=$("adminMessage");let products=[],ordersCache=[],driverMap=null,driverRouteLayer=null;
 $("signOut").onclick=async()=>{await signOut();location.href="/";};
 function closeEditor(){$("productForm").hidden=true;$("productForm").reset();$("productId").value="";}
 function editProduct(p){$("productFormTitle").textContent="Edit product";$("productId").value=p.id;$("productName").value=p.name;$("productCategory").value=p.category;$("productWeight").value=p.weight_lb;$("productPrice").value=p.price_per_lb;$("productStock").value=p.stock;$("productActive").value=String(p.active);$("productForm").hidden=false;$("productForm").scrollIntoView({behavior:"smooth",block:"center"});}
 function renderProducts(){const active=products.filter(p=>p.active).length;const packs=products.reduce((n,p)=>n+Number(p.stock||0),0);$("inventorySummary").innerHTML='<span><strong>'+active+'</strong> active products</span><span><strong>'+products.length+'</strong> total catalogue items</span><span><strong>'+packs+'</strong> packs in stock</span>';$("productRows").innerHTML=products.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.id)+'</small></td><td>'+esc(p.category)+'</td><td>'+Number(p.weight_lb)+' lb</td><td>$'+Number(p.price_per_lb).toFixed(2)+'</td><td><strong>'+p.stock+'</strong></td><td><span class="badge '+(p.active?"open":"closed")+'">'+(p.active?"Visible":"Hidden")+'</span></td><td><div class="table-actions"><button class="btn btn-secondary btn-sm" data-edit="'+esc(p.id)+'">Edit</button><button class="btn btn-sm '+(p.active?"btn-danger":"btn-sage")+'" data-toggle="'+esc(p.id)+'">'+(p.active?"Remove":"Restore")+'</button></div></td></tr>').join("")||'<tr><td colspan="7">No products in the catalogue yet.</td></tr>';$("productRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(products.find(p=>p.id===b.dataset.edit)));$("productRows").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{const p=products.find(x=>x.id===b.dataset.toggle);const {error}=await supabase.from("products").update({active:!p.active,updated_at:new Date().toISOString()}).eq("id",p.id);if(error)return alert(error.message);await loadProducts();});}
 async function loadProducts(){const {data,error}=await supabase.from("products").select("id,category,name,weight_lb,price_per_lb,stock,active").order("category").order("name");if(error)throw error;products=data||[];renderProducts();}
+
+function renderRouteStops(){
+ const eligible=ordersCache.filter(o=>["Received","Packaged"].includes(o.status)&&o.profiles?.address_verified_at&&Number.isFinite(Number(o.profiles.address_lat))&&Number.isFinite(Number(o.profiles.address_lon))&&Number(o.delivery_distance_miles)<=30);
+ $("routeStopList").innerHTML=eligible.map(o=>'<label class="card" style="padding:.8rem;display:flex;gap:.7rem;align-items:flex-start"><input type="checkbox" data-route-stop="'+esc(o.id)+'" style="margin-top:.3rem"><span><strong>#'+o.id.slice(0,8).toUpperCase()+' · '+esc(o.profiles?.full_name)+'</strong><br><small>'+esc(o.delivery_address)+'</small><br><small>'+Number(o.delivery_distance_miles).toFixed(1)+' miles from Lewisville · '+esc(o.status)+'</small></span></label>').join("")||'<p>No eligible, verified orders are ready to route.</p>';
+ $("routeMessage").textContent=eligible.length+" eligible order(s) available · 30-mile radius from Lewisville.";
+}
+function decodeRoutePolyline(encoded){
+ let index=0,lat=0,lng=0,points=[];
+ while(index<encoded.length){let b,shift=0,result=0;do{b=encoded.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5;}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);shift=0;result=0;do{b=encoded.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5;}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);points.push([lat/1e5,lng/1e5]);}
+ return points;
+}
+$("buildDriverRoute").onclick=async()=>{
+ const ids=[...$("routeStopList").querySelectorAll("[data-route-stop]:checked")].map(x=>x.dataset.routeStop);
+ if(!ids.length){$("routeMessage").textContent="Select at least one eligible order.";return;}
+ const btn=$("buildDriverRoute");btn.disabled=true;$("routeMessage").textContent="Optimizing delivery sequence…";
+ try{
+  const {data,error}=await supabase.functions.invoke("driver-route",{body:{orderIds:ids}});
+  if(error)throw error;if(!data?.stops?.length||!data?.encodedPolyline)throw new Error(data?.message||"The route could not be optimized.");
+  $("driverRouteSummary").hidden=false;$("driverRouteSummary").innerHTML='<h3>Optimized delivery sequence</h3><p><strong>'+data.distanceText+'</strong> total driving · <strong>'+data.durationText+'</strong> estimated drive time, plus delivery stops.</p><ol>'+data.stops.map(s=>'<li><strong>'+esc(s.name)+'</strong> — '+esc(s.address)+'</li>').join("")+'</ol><p>Route begins and ends in Lewisville. Recheck traffic and road conditions before departure.</p>';
+  const points=decodeRoutePolyline(data.encodedPolyline);$("driverRouteMap").style.display="block";
+  if(!driverMap){driverMap=L.map("driverRouteMap");L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(driverMap);}
+  if(driverRouteLayer)driverMap.removeLayer(driverRouteLayer);
+  driverRouteLayer=L.polyline(points,{weight:5}).addTo(driverMap);
+  L.marker([33.0463,-96.9941]).addTo(driverMap).bindPopup("Lewisville delivery hub");
+  data.stops.forEach((s,n)=>L.marker([s.latitude,s.longitude]).addTo(driverMap).bindPopup((n+1)+". "+s.name));
+  driverMap.fitBounds(driverRouteLayer.getBounds().pad(.12));setTimeout(()=>driverMap.invalidateSize(),100);
+  const origin="33.0463,-96.9941",waypoints=data.stops.map(s=>s.latitude+","+s.longitude).join("|");
+  const mapsUrl="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(origin)+"&waypoints="+encodeURIComponent(waypoints)+"&travelmode=driving";
+  $("driverRouteLinks").innerHTML='<a class="btn btn-sage" href="'+mapsUrl+'" target="_blank" rel="noopener">Open optimized route in Google Maps ↗</a>';
+  $("routeMessage").textContent="Route optimized successfully. Google Maps will open the ordered delivery stops.";
+ }catch(e){$("routeMessage").textContent=e.message||"Route optimization failed. Check Routes API configuration.";}
+ finally{btn.disabled=false;}
+};
+
 async function loadOrders(){
- const {data,error}=await supabase.from("orders").select("id,status,payment_method,payment_status,total,delivery_address,created_at,profiles(full_name,phone),order_items(product_name,quantity)").order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("orders").select("id,status,payment_method,payment_status,total,delivery_address,delivery_distance_miles,created_at,profiles(full_name,phone,address_lat,address_lon,address_verified_at),order_items(product_name,quantity)").order("created_at",{ascending:false});
  if(error)throw error;
+ ordersCache=data||[];renderRouteStops();
  const stages=["Received","Packaged","On the Way!","Delivered"];
  $("ordersBoard").innerHTML=stages.map(stage=>{
   const rows=(data||[]).filter(o=>o.status===stage);
