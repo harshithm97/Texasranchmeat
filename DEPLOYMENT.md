@@ -53,8 +53,7 @@ The WhatsApp inbox, automation, webhook, and sending functions are part of this 
 
 The current implementation adds a Supabase Auth email-verification registration flow and a server-side phone + PIN login endpoint.
 
-1. Apply the new migration:
-   `supabase db push`
+1. Check `supabase migration list` before applying database changes. Do **not** run a blanket `supabase db push` if `202612090001_whatsapp_inbox_automation.sql` is still pending; that would apply WhatsApp tables before the agreed WhatsApp phase. Apply any missing foundational migrations `202611150001` through `202611150007` in timestamp order, then apply `202612170001_email_verified_phone_pin_auth.sql` in the Supabase SQL Editor. Keep the WhatsApp migration deferred. Reconcile migration history with the CLI before a later blanket push.
 2. Deploy the login Edge Function:
    `supabase functions deploy phone-pin-login`
 3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://texasranchmeat.com` and allow the confirmation redirect `https://texasranchmeat.com/**` (also add the www domain if it is used).
@@ -63,6 +62,6 @@ The current implementation adds a Supabase Auth email-verification registration 
 6. Keep email confirmations enabled. A new profile stores the phone number, email, name and optional delivery details; Supabase Auth stores the PIN as a password hash. The customer cannot sign in until the email is confirmed.
 7. Returning customer login accepts phone + PIN. The public `phone-pin-login` Edge Function performs the lookup server-side, checks email verification, applies a five-attempt/15-minute throttle and returns a Supabase Auth session only after password verification. It must remain deployed with JWT verification disabled because unauthenticated customers need to invoke it; credential verification and throttling happen inside the function.
 8. Never store PINs in `profiles`, browser storage, logs, or GitHub. The browser only submits the PIN over HTTPS to Supabase Auth through the Edge Function.
-9. Existing anonymous/provisional accounts created before this migration are not automatically converted to email-verified phone/PIN accounts. Reconcile or re-register those accounts before production.
+9. Existing anonymous/provisional accounts created before this migration can be upgraded on the same browser/device if the customer still has that active session and registers using the same phone number. Accounts without that active session require an administrator-led reconciliation; do not create duplicate profiles or delete existing orders.
 
 **Deployment boundary:** GitHub Pages publishes the frontend and does not deploy Supabase SQL migrations, Auth SMTP settings, or Edge Functions. Those Supabase steps must be completed in the Supabase project separately. Do not accept real customer orders until the migration, SMTP delivery, login function, RLS policies and end-to-end tests have passed.
