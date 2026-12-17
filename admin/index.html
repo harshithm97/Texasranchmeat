@@ -44,7 +44,7 @@ $("buildDriverRoute").onclick=async()=>{
  try{
   const {data,error}=await supabase.functions.invoke("driver-route",{body:{orderIds:ids}});
   if(error)throw error;if(!data?.stops?.length||!data?.encodedPolyline)throw new Error(data?.message||"The route could not be optimized.");
-  $("driverRouteSummary").hidden=false;$("driverRouteSummary").innerHTML='<h3>Optimized delivery sequence</h3><p><strong>'+data.distanceText+'</strong> total driving · <strong>'+data.durationText+'</strong> estimated drive time, plus delivery stops.</p><ol>'+data.stops.map(s=>'<li><strong>'+esc(s.name)+'</strong> — '+esc(s.address)+'</li>').join("")+'</ol><p>Route begins and ends in Lewisville. Recheck traffic and road conditions before departure.</p>';
+  $("driverRouteSummary").hidden=false;$("driverRouteSummary").innerHTML='<h3>Optimized delivery sequence</h3><p><strong>'+data.distanceText+'</strong> total driving · <strong>'+data.durationText+'</strong> estimated drive time, plus delivery stops.</p><ol>'+data.stops.map(s=>'<li><strong>'+esc(s.name)+'</strong> — '+esc(s.address)+'</li>').join("")+'</ol><p>Route begins and ends at the 75063 Irving ZIP-code reference point. Recheck traffic and road conditions before departure.</p>';
   const points=decodeRoutePolyline(data.encodedPolyline);$("driverRouteMap").style.display="block";
   if(!driverMap){driverMap=L.map("driverRouteMap");L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(driverMap);driverMarkers=L.layerGroup().addTo(driverMap);}
   if(driverRouteLayer)driverMap.removeLayer(driverRouteLayer);driverMarkers.clearLayers();
