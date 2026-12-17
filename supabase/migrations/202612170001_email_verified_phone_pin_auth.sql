@@ -48,7 +48,7 @@ returns boolean language plpgsql security definer set search_path = ''
 as $$
 declare v_hash text; v_row public.phone_pin_login_limits%rowtype;
 begin
- v_hash:=encode(digest(coalesce(p_phone,'')||':'||coalesce(p_ip,''),'sha256'),'hex');
+ v_hash:=md5(coalesce(p_phone,'')||':'||coalesce(p_ip,''));
  insert into public.phone_pin_login_limits(identity_hash) values(v_hash) on conflict(identity_hash) do nothing;
  select * into v_row from public.phone_pin_login_limits where identity_hash=v_hash for update;
  if v_row.blocked_until is not null and v_row.blocked_until>now() then return false; end if;
