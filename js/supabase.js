@@ -23,7 +23,7 @@ export async function saveProfile(profile) {
     full_name: profile.full_name, address: profile.address, city: profile.city, state: profile.state, zip: profile.zip,
     updated_at: new Date().toISOString()
   }).eq("id", profile.id)
-    .select("id,phone,email,email_verified_at,full_name,address,zip,address_lat,address_lon,address_match,address_verified_at").single();
+    .select("id,phone,email,email_verified_at,full_name,address,city,state,zip,address_lat,address_lon,address_match,address_verified_at").single();
   if (error) throw error;
   return data;
 }
