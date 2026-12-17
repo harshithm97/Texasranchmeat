@@ -66,8 +66,8 @@ test("75063 delivery radius measures the ZIP 75063 reference point as zero and r
 });
 test("75063 delivery radius enforces the 35-mile radial boundary", () => {
   const offset = miles => (miles / (3958.7613 * Math.cos(32.917 * Math.PI / 180))) * 180 / Math.PI;
-  const at30 = distanceMilesFrom75063(32.917, -96.972 + offset(35));
-  const at31 = distanceMilesFrom75063(32.917, -96.972 + offset(36));
+  const at35 = distanceMilesFrom75063(32.917, -96.972 + offset(35));
+  const at36 = distanceMilesFrom75063(32.917, -96.972 + offset(36));
   assert.ok(at35 > 34.9 && at35 < 35.1);
   assert.ok(at36 > 35);
 });
