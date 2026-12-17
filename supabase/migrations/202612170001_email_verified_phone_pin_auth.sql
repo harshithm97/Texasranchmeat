@@ -60,3 +60,17 @@ begin
 end; $$;
 revoke all on function public.consume_phone_pin_attempt(text,text) from public,anon,authenticated;
 grant execute on function public.consume_phone_pin_attempt(text,text) to service_role;
+
+-- Even if a client bypasses the storefront UI, unverified profiles cannot place orders.
+create or replace function public.require_verified_trm_email_for_order()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+ if not exists(select 1 from public.profiles p where p.id=new.customer_id and p.email_verified_at is not null) then
+  raise exception 'Verify the email address on your customer profile before placing an order.';
+ end if;
+ return new;
+end; $$;
+drop trigger if exists trm_order_requires_verified_email on public.orders;
+create trigger trm_order_requires_verified_email before insert on public.orders
+for each row execute function public.require_verified_trm_email_for_order();
