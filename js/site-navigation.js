@@ -2,7 +2,7 @@
 import { supabase, requireUser } from "./supabase.js";
 
 (() => {
-  const path = location.pathname.replace(/index\\.html$/, "").replace(/\\/$/, "") || "/";
+  const path = location.pathname.replace(/index[.]html$/, "").replace(/\/$/, "") || "/";
   const baseLinks = [
     { href: "/", label: "Storefront", step: "01", match: p => p === "/" },
     { href: "/#shop", label: "Shop collection", step: "02", match: p => p === "/shop" }
