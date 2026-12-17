@@ -9,7 +9,7 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return reply({message:"Method not allowed."},405,origin);
  if(origin&&!ORIGINS.has(origin))return reply({message:"Origin not allowed."},403,origin);
  try{
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return reply({message:"Sign in required."},401,origin);
   const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,googleKey=Deno.env.get("GOOGLE_MAPS_API_KEY");
   if(!googleKey)return reply({message:"Google Routes API key is not configured."},503,origin);
