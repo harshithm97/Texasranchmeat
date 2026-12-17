@@ -65,3 +65,15 @@ The current implementation adds a Supabase Auth email-verification registration 
 9. Existing anonymous/provisional accounts created before this migration can be upgraded on the same browser/device if the customer still has that active session and registers using the same phone number. Accounts without that active session require an administrator-led reconciliation; do not create duplicate profiles or delete existing orders.
 
 **Deployment boundary:** GitHub Pages publishes the frontend and does not deploy Supabase SQL migrations, Auth SMTP settings, or Edge Functions. Those Supabase steps must be completed in the Supabase project separately. Do not accept real customer orders until the migration, SMTP delivery, login function, RLS policies and end-to-end tests have passed.
+
+
+## Google Address Validation — US rollout
+
+1. In Google Cloud, select the project for Texas Ranch Meat, enable **Address Validation API** (`addressvalidation.googleapis.com`), attach billing, and create a restricted server-side API key. Restrict the key to the Address Validation API and do not expose it in frontend code.
+2. In Supabase Edge Function secrets, set `GOOGLE_MAPS_API_KEY` to that key. Supabase provides the project URL, anon key, and service-role key to Edge Functions; never add the service-role key or Google key to GitHub or browser JavaScript.
+3. Apply `supabase/migrations/202612170002_google_address_validation.sql` in the Supabase SQL Editor after the existing foundational migrations.
+4. Deploy `supabase functions deploy google-address-validation`. The function requires an authenticated customer JWT and performs Google validation server-side with USPS CASS enabled for US addresses.
+5. Test a known deliverable residential address, a corrected address, a missing apartment/unit, an invalid street, a rural/newly developed address, and an address outside the US. The storefront must not allow order creation until the customer confirms a complete premise-level result; the database independently enforces this gate.
+6. Address validation confirms the standardized postal address and premise-level match; it does not prove who lives there or guarantee that Texas Ranch Meat can deliver there. Delivery-zone eligibility remains a separate business rule.
+
+Google's official request and response guidance: https://developers.google.com/maps/documentation/address-validation/requests-validate-address and https://developers.google.com/maps/architecture/choose-an-address-validation-solution
