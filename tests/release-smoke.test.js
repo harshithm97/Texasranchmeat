@@ -46,7 +46,7 @@ test("service worker precaches new assets and invalidates the previous shell", a
   assert.match(sw, /trm-shell-v6/);
   assert.match(sw, /experience-2026\.css/);
   assert.match(sw, /storefront-2026\.js/);
-  assert.match(sw, /trm-shell-v5/);
+  assert.doesNotMatch(sw, /trm-shell-v5/);
 });
 
 test("all page navigation links use extensionless customer routes", async () => {
