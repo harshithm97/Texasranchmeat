@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizePhone, formatMoney, calculateCartTotals, addCartItem, distanceMilesFromLewisville } from "../js/domain.js";
+import { normalizePhone, formatMoney, calculateCartTotals, addCartItem, distanceMilesFrom75063 } from "../js/domain.js";
 
 test("normalizePhone accepts ten digit US numbers and formatted input", () => {
   assert.equal(normalizePhone("949-295-4650"), "+19492954650");
@@ -59,15 +59,15 @@ test("addCartItem prevents quantities above available stock", () => {
   assert.equal(result.cart, original);
 });
 
-test("Lewisville delivery radius measures the centre as zero and rejects invalid coordinates", () => {
-  assert.equal(distanceMilesFromLewisville(33.0463, -96.9941), 0);
-  assert.equal(distanceMilesFromLewisville("bad", -96.9941), Infinity);
-  assert.equal(distanceMilesFromLewisville(91, -96.9941), Infinity);
+test("75063 delivery radius measures the ZIP 75063 reference point as zero and rejects invalid coordinates", () => {
+  assert.equal(distanceMilesFrom75063(32.917, -96.972), 0);
+  assert.equal(distanceMilesFrom75063("bad", -96.972), Infinity);
+  assert.equal(distanceMilesFrom75063(91, -96.972), Infinity);
 });
-test("Lewisville delivery radius enforces the 30-mile radial boundary", () => {
-  const offset = miles => (miles / (3958.7613 * Math.cos(33.0463 * Math.PI / 180))) * 180 / Math.PI;
-  const at30 = distanceMilesFromLewisville(33.0463, -96.9941 + offset(30));
-  const at31 = distanceMilesFromLewisville(33.0463, -96.9941 + offset(31));
-  assert.ok(at30 > 29.9 && at30 < 30.1);
-  assert.ok(at31 > 30);
+test("75063 delivery radius enforces the 35-mile radial boundary", () => {
+  const offset = miles => (miles / (3958.7613 * Math.cos(32.917 * Math.PI / 180))) * 180 / Math.PI;
+  const at30 = distanceMilesFrom75063(32.917, -96.972 + offset(35));
+  const at31 = distanceMilesFrom75063(32.917, -96.972 + offset(36));
+  assert.ok(at35 > 34.9 && at35 < 35.1);
+  assert.ok(at36 > 35);
 });
