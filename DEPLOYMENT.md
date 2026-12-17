@@ -79,14 +79,14 @@ The current implementation adds a Supabase Auth email-verification registration 
 Google's official request and response guidance: https://developers.google.com/maps/documentation/address-validation/requests-validate-address and https://developers.google.com/maps/architecture/choose-an-address-validation-solution
 
 
-## 30-mile Lewisville delivery zone and driver routing
+## 35-mile Irving 75063 delivery zone and driver routing
 
-The delivery boundary is a **30-mile straight-line radius** from the Lewisville city-centre reference point (33.0463, -96.9941). The backend uses Google-validated premise coordinates, not ZIP-code membership or ZIP centroids, because ZIP-code areas can cross the radius boundary.
+The delivery boundary is a **35-mile straight-line radius** from an approximate ZIP 75063 (Irving, TX) centroid reference point (32.917, -96.972). ZIP 75063 identifies the hub area; it is not a street address. The database compares each Google-validated customer premise coordinate to this fixed reference point. The ZIP centroid is approximate, so replace it with the exact dispatch-address coordinates before production if the ranch is not at the centroid.
 
-1. Apply `supabase/migrations/202612170003_lewisville_delivery_radius.sql` after the Google address validation migration.
+1. Apply `supabase/migrations/202612170004_irving_75063_delivery_radius.sql` after the Google address validation migration.
 2. Enable **Routes API** in the same Google Cloud project. Ensure the server-side API key is restricted to Address Validation API and Routes API, with billing enabled. Keep `GOOGLE_MAPS_API_KEY` in Supabase Edge Function secrets only.
 3. Deploy `supabase functions deploy driver-route`.
-4. In Admin → Delivery Operations, select up to nine open orders. The server rechecks admin permission, verified addresses and the 30-mile radius, then asks Google Routes API to optimize a driving loop from Lewisville and back.
+4. In Admin → Delivery Operations, select up to nine open orders. The server rechecks admin permission, verified addresses and the 35-mile radius, then asks Google Routes API to optimize a driving loop from the 75063 Irving hub reference point and back.
 5. The admin route map displays the optimized path and numbered stops; Google Maps opens the same stop sequence for driver navigation. The route's drive-time estimate excludes unloading and customer handoff time.
 
-The 30-mile test is radial distance, not driving distance. Road travel can be longer. Confirm the exact ranch/dispatch address before production and replace the Lewisville city-centre reference coordinates if deliveries depart from another location.
+The 35-mile test is straight-line radial distance, not driving distance. Road travel can be longer. The database trigger runs on new order inserts only; it does not revalidate existing orders or later updates. No new Edge Function is needed for this enforcement. The existing driver-route function remains solely for admin route optimization and uses the same approximate 75063 reference point.
