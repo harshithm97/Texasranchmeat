@@ -12,3 +12,6 @@ verify_jwt = true
 
 [functions.phone-pin-login]
 verify_jwt = false
+
+[functions.google-address-validation]
+verify_jwt = true
