@@ -51,6 +51,6 @@
  tools.addEventListener("click",event=>{const button=event.target.closest("[data-filter]");if(!button)return;filter=button.dataset.filter;apply();});
  tools.querySelector("#trmProductSearch").addEventListener("input",event=>{query=event.target.value.trim().toLowerCase();apply();});
  tools.querySelector("#trmProductSort").addEventListener("change",event=>{sort=event.target.value;apply();});
- const observer=new MutationObserver(()=>enhance());observer.observe(grid,{childList:true});
+ const observer=new MutationObserver(records=>{const catalogReplaced=records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches(".product-category")||node.querySelector?.(".product-category"))));if(catalogReplaced)enhance();});observer.observe(grid,{childList:true});
  enhance();
 })();
