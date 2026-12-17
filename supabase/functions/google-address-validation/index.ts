@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     if (!token) return json({ message: "Please sign in to verify your address." }, 401, origin);
     const authClient = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
-    if (authError || !authData.user) return json({ message: "Your session has expired. Please sign in again." }, 401);
+    if (authError || !authData.user) return json({ message: "Your session has expired. Please sign in again." }, 401, origin);
     const body = await req.json();
     const action = body?.action;
     let address: Record<string, unknown>;
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 
     const service = createClient(url, serviceKey, { auth: { persistSession: false } });
     const street = candidate.addressLines.join(", ");
-    const { error: updateError } = await service.from("profiles").update({
+    const { data: savedProfile, error: updateError } = await service.from("profiles").update({
       address: street,
       city: candidate.city,
       state: candidate.state,
@@ -114,13 +114,13 @@ Deno.serve(async (req) => {
       address_match: candidate.formattedAddress,
       address_verified_at: new Date().toISOString(),
     }).eq("id", authData.user.id).select("id").maybeSingle();
-    if (updateError) {
+    if (updateError || !savedProfile) {
       console.error("Unable to save verified customer address", updateError.message);
       return json({ message: "The address was validated, but we could not save it. Please try again." }, 500, origin);
     }
     return json({ verified: true, address: candidate }, 200, origin);
   } catch (error) {
     console.error("Address verification request failed", error);
-    return json({ message: "Address verification failed unexpectedly. Please try again." }, 500);
+    return json({ message: "Address verification failed unexpectedly. Please try again." }, 500, req.headers.get("origin"));
   }
 });
