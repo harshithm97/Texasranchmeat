@@ -47,3 +47,22 @@ Create a Supabase project, then configure the schema, Auth providers, Row Level 
 ## WhatsApp Business
 
 The WhatsApp inbox, automation, webhook, and sending functions are part of this same `main` branch. Follow `WHATSAPP.md` to apply the WhatsApp migration, deploy the Edge Functions, set Meta secrets in Supabase, connect the webhook, and enable the storefront chat button.
+
+
+## Customer registration and phone + PIN access (December 2026)
+
+The current implementation adds a Supabase Auth email-verification registration flow and a server-side phone + PIN login endpoint.
+
+1. Apply the new migration:
+   `supabase db push`
+2. Deploy the login Edge Function:
+   `supabase functions deploy phone-pin-login`
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://texasranchmeat.com` and allow the confirmation redirect `https://texasranchmeat.com/**` (also add the www domain if it is used).
+4. In Supabase **Authentication → SMTP Settings**, configure the verified mail provider for `orders@texasranchmeat.com`. If this mailbox is hosted on Google Workspace/Gmail, use its supported SMTP credentials or app password; never commit SMTP credentials to this repository.
+5. Set the sender name to **Texas Ranch Meat** and sender address to **orders@texasranchmeat.com**. Customize the Confirm Signup template with the Supabase confirmation URL.
+6. Keep email confirmations enabled. A new profile stores the phone number, email, name and optional delivery details; Supabase Auth stores the PIN as a password hash. The customer cannot sign in until the email is confirmed.
+7. Returning customer login accepts phone + PIN. The public `phone-pin-login` Edge Function performs the lookup server-side, checks email verification, applies a five-attempt/15-minute throttle and returns a Supabase Auth session only after password verification. It must remain deployed with JWT verification disabled because unauthenticated customers need to invoke it; credential verification and throttling happen inside the function.
+8. Never store PINs in `profiles`, browser storage, logs, or GitHub. The browser only submits the PIN over HTTPS to Supabase Auth through the Edge Function.
+9. Existing anonymous/provisional accounts created before this migration are not automatically converted to email-verified phone/PIN accounts. Reconcile or re-register those accounts before production.
+
+**Deployment boundary:** GitHub Pages publishes the frontend and does not deploy Supabase SQL migrations, Auth SMTP settings, or Edge Functions. Those Supabase steps must be completed in the Supabase project separately. Do not accept real customer orders until the migration, SMTP delivery, login function, RLS policies and end-to-end tests have passed.
