@@ -4,8 +4,8 @@ alter table public.profiles
   add column if not exists city text not null default '',
   add column if not exists state text not null default '';
 
-revoke update(address_lat,address_lon,address_match,address_verified_at) on public.profiles from authenticated;
-grant update(city,state) on public.profiles to authenticated;
+revoke update(address,city,state,zip,address_lat,address_lon,address_match,address_verified_at) on public.profiles from authenticated;
+grant update(full_name,updated_at) on public.profiles to authenticated;
 
 create or replace function public.require_verified_trm_address_for_order()
 returns trigger language plpgsql security definer set search_path = ''
