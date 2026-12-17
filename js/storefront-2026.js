@@ -3,9 +3,9 @@
  const grid=document.getElementById("publicProductGrid");
  if(!grid)return;
  const imageByProduct=[
-  {match:/curry|bone.?in.*goat/i,url:"https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=1100&q=88",alt:"Premium raw bone-in meat cuts prepared for curry"},
-  {match:/shoulder/i,url:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1100&q=88",alt:"Premium ranch meat shoulder cut"},
-  {match:/leg/i,url:"https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=1100&q=86&sat=-18",alt:"Premium whole leg cut"},
+  {match:/curry|bone.?in.*goat/i,url:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1100&q=88",alt:"Premium raw bone-in meat cuts prepared for curry"},
+  {match:/shoulder/i,url:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=1100&q=88",alt:"Premium ranch meat shoulder cut"},
+  {match:/leg/i,url:"https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=1100&q=88",alt:"Premium whole leg cut"},
   {match:/biryani/i,url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=1100&q=88",alt:"Biryani-style meat cut inspiration"},
   {match:/whole.*chicken|country chicken/i,url:"https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=1100&q=88",alt:"Whole chicken prepared for the family table"},
   {match:/breast/i,url:"https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=1100&q=88",alt:"Chicken breast product photography"}
@@ -51,6 +51,6 @@
  tools.addEventListener("click",event=>{const button=event.target.closest("[data-filter]");if(!button)return;filter=button.dataset.filter;apply();});
  tools.querySelector("#trmProductSearch").addEventListener("input",event=>{query=event.target.value.trim().toLowerCase();apply();});
  tools.querySelector("#trmProductSort").addEventListener("change",event=>{sort=event.target.value;apply();});
- const observer=new MutationObserver(()=>enhance());observer.observe(grid,{childList:true,subtree:true});
+ const observer=new MutationObserver(()=>enhance());observer.observe(grid,{childList:true});
  enhance();
 })();
