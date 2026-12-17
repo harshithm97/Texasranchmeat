@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("storefront release wires the premium experience and catalogue enhancer", async () => {
+  const html = await read("index.html");
+  assert.match(html, /experience-2026\.css/);
+  assert.match(html, /storefront-2026\.js/);
+  assert.match(html, /id="publicProductGrid"/);
+  assert.match(html, /id="basketItems"/);
+  assert.match(html, /id="placeOrderBtn"/);
+  assert.match(html, /id="phoneForm"/);
+  assert.match(html, /id="profileCreateForm"/);
+  assert.match(html, /serviceWorker\.register\("/sw\.js"/);
+});
+
+test("customer, admin and legal routes include the shared design system", async () => {
+  const pages = [
+    "admin.html", "admin/index.html", "orders.html", "orders/index.html",
+    "profile.html", "profile/index.html", "contact/index.html",
+    "privacy/index.html", "terms/index.html", "support/index.html",
+    "copyright/index.html"
+  ];
+  for (const path of pages) {
+    const html = await read(path);
+    assert.match(html, /experience-2026\.css/, path + " missing shared design system");
+  }
+});
+
+test("catalogue discovery controls are accessible and do not replace product data", async () => {
+  const js = await read("js/storefront-2026.js");
+  assert.match(js, /aria-label="Search products"/);
+  assert.match(js, /aria-label="Filter by meat"/);
+  assert.match(js, /aria-pressed/);
+  assert.match(js, /price-low/);
+  assert.match(js, /price-high/);
+  assert.match(js, /MutationObserver/);
+  assert.match(js, /publicProductGrid/);
+  assert.doesNotMatch(js, /supabase\.from\(|insert\(|update\(|delete\(/);
+});
+
+test("service worker precaches new assets and invalidates the previous shell", async () => {
+  const sw = await read("sw.js");
+  assert.match(sw, /trm-shell-v6/);
+  assert.match(sw, /experience-2026\.css/);
+  assert.match(sw, /storefront-2026\.js/);
+  assert.match(sw, /trm-shell-v5/);
+});
+
+test("all page navigation links use extensionless customer routes", async () => {
+  const pages = ["index.html", "admin/index.html", "orders/index.html", "profile/index.html"];
+  for (const path of pages) {
+    const html = await read(path);
+    assert.match(html, /href="\/orders\//);
+    assert.match(html, /href="\/profile\//);
+    assert.doesNotMatch(html, /href="\/orders\.html"/);
+    assert.doesNotMatch(html, /href="\/profile\.html"/);
+  }
+});
