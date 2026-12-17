@@ -50,11 +50,12 @@ $("buildDriverRoute").onclick=async()=>{
   if(driverRouteLayer)driverMap.removeLayer(driverRouteLayer);driverMarkers.clearLayers();
   driverRouteLayer=L.polyline(points,{weight:5}).addTo(driverMap);
   L.marker([33.0463,-96.9941]).addTo(driverMarkers).bindPopup("Lewisville delivery hub");
-  data.stops.forEach((s,n)=>L.marker([s.latitude,s.longitude]).addTo(driverMarkers).bindPopup((n+1)+". "+s.name));
+  data.stops.forEach((s,n)=>L.marker([s.latitude,s.longitude]).addTo(driverMarkers).bindPopup((n+1)+". "+esc(s.name)));
   driverMap.fitBounds(driverRouteLayer.getBounds().pad(.12));setTimeout(()=>driverMap.invalidateSize(),100);
-  const origin="33.0463,-96.9941",waypoints=data.stops.map(s=>s.latitude+","+s.longitude).join("|");
-  const mapsUrl="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(origin)+"&waypoints="+encodeURIComponent(waypoints)+"&travelmode=driving";
-  $("driverRouteLinks").innerHTML='<a class="btn btn-sage" href="'+mapsUrl+'" target="_blank" rel="noopener">Open optimized route in Google Maps ↗</a>';
+  const hub="33.0463,-96.9941";let segmentOrigin=hub;const navLinks=[];
+  for(let offset=0;offset<data.stops.length;offset+=4){const segment=data.stops.slice(offset,offset+4),last=segment[segment.length-1],waypoints=segment.slice(0,-1).map(s=>s.latitude+","+s.longitude).join("|");const url="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(segmentOrigin)+"&destination="+encodeURIComponent(last.latitude+","+last.longitude)+(waypoints?"&waypoints="+encodeURIComponent(waypoints):"")+"&travelmode=driving";navLinks.push('<li><a href="'+url+'" target="_blank" rel="noopener">Navigate stops '+(offset+1)+'–'+(offset+segment.length)+' ↗</a></li>');segmentOrigin=last.latitude+","+last.longitude;}
+  const returnUrl="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(segmentOrigin)+"&destination="+encodeURIComponent(hub)+"&travelmode=driving";navLinks.push('<li><a href="'+returnUrl+'" target="_blank" rel="noopener">Return to Lewisville hub ↗</a></li>');
+  $("driverRouteLinks").innerHTML='<h3>Driver navigation</h3><ol>'+navLinks.join("")+'</ol><p>Navigation is split into phone-friendly legs while preserving the optimized stop order.</p>';
   $("routeMessage").textContent="Route optimized successfully. Google Maps will open the ordered delivery stops.";
  }catch(e){$("routeMessage").textContent=e.message||"Route optimization failed. Check Routes API configuration.";}
  finally{btn.disabled=false;}
