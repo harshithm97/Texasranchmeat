@@ -43,10 +43,10 @@ test("catalogue discovery controls are accessible and do not replace product dat
 
 test("service worker precaches new assets and invalidates the previous shell", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /trm-shell-v6/);
+  assert.match(sw, /trm-shell-v7/);
   assert.match(sw, /experience-2026\.css/);
   assert.match(sw, /storefront-2026\.js/);
-  assert.doesNotMatch(sw, /trm-shell-v5/);
+  assert.doesNotMatch(sw, /trm-shell-v6/);
 });
 
 test("all page navigation links use extensionless customer routes", async () => {
@@ -57,5 +57,25 @@ test("all page navigation links use extensionless customer routes", async () => 
     assert.match(html, /href="\/profile\//);
     assert.doesNotMatch(html, /href="\/orders\.html"/);
     assert.doesNotMatch(html, /href="\/profile\.html"/);
+  }
+});
+
+test("customer navigation is hidden until authentication and protected routes return to login", async () => {
+  const home = await read("index.html");
+  const navigation = await read("js/site-navigation.js");
+  assert.match(home, /id="navOrders"[^>]*hidden/);
+  assert.match(home, /if\(!user\|\|!profile\)return/);
+  assert.match(home, /ordersLink\.hidden=false/);
+  assert.match(home, /params\.get\("login"\)==="1"/);
+  assert.match(home, /params\.get\("next"\)/);
+  assert.match(home, /location\.replace\(requested\)/);
+  assert.match(navigation, /requireUser\(\)/);
+  assert.match(navigation, /if \(user\)/);
+  assert.match(navigation, /if \(isAdmin\)/);
+  assert.match(navigation, /protectedPage && !user/);
+  assert.match(navigation, /\?login=1&next=/);
+  for (const path of ["orders/index.html", "profile/index.html", "admin/index.html"]) {
+    const html = await read(path);
+    assert.match(html, /\?login=1&next=/, path + " must return guests to login");
   }
 });
