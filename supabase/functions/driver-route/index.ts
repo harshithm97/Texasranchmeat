@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const HUB={latitude:33.0463,longitude:-96.9941};
+const HUB={latitude:32.917,longitude:-96.972};
 const ORIGINS=new Set(["https://texasranchmeat.com","https://www.texasranchmeat.com"]);
 const headers=(origin:string|null)=>({"Access-Control-Allow-Origin":origin&&ORIGINS.has(origin)?origin:"https://texasranchmeat.com","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
 const reply=(body:unknown,status=200,origin:string|null=null)=>new Response(JSON.stringify(body),{status,headers:{...headers(origin),"Content-Type":"application/json"}});
@@ -25,7 +25,7 @@ Deno.serve(async req=>{
   if(error)throw error;
   if(!orders||orders.length!==ids.length)return reply({message:"One or more selected orders could not be found."},404,origin);
   const stops=orders.map(o=>({id:o.id,name:o.profiles?.full_name||"Customer",address:o.delivery_address,latitude:Number(o.profiles?.address_lat),longitude:Number(o.profiles?.address_lon),status:o.status,distanceMiles:Number(o.delivery_distance_miles),verified:!!o.profiles?.address_verified_at}));
-  if(stops.some(s=>!["Received","Packaged"].includes(s.status)||!Number.isFinite(s.latitude)||!Number.isFinite(s.longitude)||!s.address||!Number.isFinite(s.distanceMiles)||s.distanceMiles>30||!s.verified))return reply({message:"Only open orders with verified addresses inside the 30-mile service radius can be routed."},400,origin);
+  if(stops.some(s=>!["Received","Packaged"].includes(s.status)||!Number.isFinite(s.latitude)||!Number.isFinite(s.longitude)||!s.address||!Number.isFinite(s.distanceMiles)||s.distanceMiles>35||!s.verified))return reply({message:"Only open orders with verified addresses inside the 35-mile service radius can be routed."},400,origin);
   const waypoint=(latitude:number,longitude:number)=>({location:{latLng:{latitude,longitude}}});
   const request={origin:waypoint(HUB.latitude,HUB.longitude),destination:waypoint(HUB.latitude,HUB.longitude),intermediates:stops.map(s=>waypoint(s.latitude,s.longitude)),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE_OPTIMAL",optimizeWaypointOrder:true,computeAlternativeRoutes:false};
   const response=await fetch("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":googleKey,"X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.optimizedIntermediateWaypointIndex"},body:JSON.stringify(request)});
