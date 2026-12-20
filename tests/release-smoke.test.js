@@ -82,3 +82,30 @@ test("customer navigation is hidden until authentication and protected routes re
     assert.match(html, /\?login=1&next=/, path + " must return guests to login");
   }
 });
+
+
+test("email verification is independent from phone PIN authentication", async () => {
+  const login = await read("supabase/functions/phone-pin-login/index.ts");
+  const migration = await read("supabase/migrations/202612190001_separate_auth_and_email_verification.sql");
+  const sender = await read("supabase/functions/send-email-verification/index.ts");
+  const verifier = await read("supabase/functions/verify-email/index.ts");
+  const config = await read("supabase/config.toml");
+  const home = await read("index.html");
+  const profile = await read("profile/index.html");
+  assert.match(login, /signInWithPassword/);
+  assert.doesNotMatch(login, /email_verified_at/);
+  assert.match(migration, /email_verified_at=coalesce\(email_verified_at,now\(\)\)/);
+  assert.match(migration, /email_verification_tokens/);
+  assert.match(sender, /api\.resend\.com\/emails/);
+  assert.match(sender, /expires_at/);
+  assert.match(sender, /five per hour/i);
+  assert.match(verifier, /SHA-256/);
+  assert.match(verifier, /used_at/);
+  assert.match(verifier, /complete_trm_email_verification/);
+  assert.match(config, /\[functions\.send-email-verification\][\s\S]*verify_jwt = true/);
+  assert.match(config, /\[functions\.verify-email\][\s\S]*verify_jwt = false/);
+  assert.match(home, /customerVerifyEmail/);
+  assert.match(home, /send-email-verification/);
+  assert.match(home, /verify-email/);
+  assert.match(profile, /resendEmail/);
+});
