@@ -18,3 +18,9 @@ verify_jwt = true
 
 [functions/driver-route]
 verify_jwt = true
+
+[functions.send-email-verification]
+verify_jwt = true
+
+[functions.verify-email]
+verify_jwt = false
