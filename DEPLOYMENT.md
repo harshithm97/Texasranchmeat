@@ -9,7 +9,7 @@
 
 ## Current rollout status
 
-The frontend now uses the Supabase project configured in `js/supabase.js` for catalogue, customer profile, order and admin data. The email-confirmed phone + PIN flow is implemented in the repository but is **not production-ready until its SQL migration, SMTP configuration and Edge Function are deployed and tested**. GitHub Pages publishes only static frontend files; it does not deploy Supabase resources. Do not accept real customer orders until those backend steps and end-to-end tests pass.
+The frontend now uses the Supabase project configured in `js/supabase.js` for catalogue, customer profile, order and admin data. The phone + PIN and separate Resend email-verification implementation is being prepared; it is **not production-ready until its SQL migration, Supabase Auth setting, Resend DNS/secrets and Edge Functions are deployed and tested**. GitHub Pages publishes only static frontend files; it does not deploy Supabase resources. Do not accept real customer orders until those backend steps and end-to-end tests pass.
 
 1. Audit the 1.3 MB `data/ranch-state.json` file and public Git history. Determine whether it contains customer, order, phone, address, inventory, or other private business records. Preserve an authorized private backup before removing any sensitive data. Removing the current file alone does not remove it from Git history.
 2. Deploy and validate email-confirmed Supabase Auth with phone + PIN sign-in. WhatsApp verification remains deferred until the complete application dry run passes.
