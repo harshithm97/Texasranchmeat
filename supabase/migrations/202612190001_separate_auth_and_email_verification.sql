@@ -12,6 +12,7 @@ create index if not exists email_verification_tokens_user_created
   on public.email_verification_tokens(user_id, created_at desc);
 alter table public.email_verification_tokens enable row level security;
 revoke all on public.email_verification_tokens from public, anon, authenticated;
+grant all on public.email_verification_tokens to service_role;
 
 -- Auth confirmation is deliberately NOT copied into the application's verification timestamp.
 create or replace function public.handle_new_auth_user()
@@ -29,6 +30,7 @@ begin
    full_name=coalesce(nullif(excluded.full_name,''),public.profiles.full_name),
    address=coalesce(nullif(excluded.address,''),public.profiles.address),
    zip=coalesce(nullif(excluded.zip,''),public.profiles.zip),
+   email_verified_at=case when new.email is distinct from old.email then null else public.profiles.email_verified_at end,
    updated_at=now();
  return new;
 end; $$;
