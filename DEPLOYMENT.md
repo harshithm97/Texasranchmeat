@@ -55,10 +55,10 @@ The application separates Supabase authentication from Texas Ranch Meat's order-
 
 ### Required Supabase configuration
 
-1. In Supabase **Authentication → Sign In / Providers → Email**, keep Email enabled and turn **Confirm Email OFF**. This allows a new customer to authenticate immediately after signup. The application-level verification timestamp remains unset until the customer redeems a Texas Ranch Meat verification link.
-2. Set the Site URL to `https://texasranchmeat.com` in **Authentication → URL Configuration**.
-3. Configure the Resend sender domain `texasranchmeat.com`. Publish the exact SPF/DKIM records Resend provides in GoDaddy DNS. Preserve Microsoft 365 MX records and existing mail-routing records.
-4. Apply `supabase/migrations/202612190001_separate_auth_and_email_verification.sql` after checking the current migration history. This migration preserves existing non-null `profiles.email_verified_at` values and existing orders.
+1. Set the Site URL to `https://texasranchmeat.com` in **Authentication → URL Configuration**.
+2. Configure the Resend sender domain `texasranchmeat.com`. Add the exact DKIM record and merge Resend's SPF include into the existing SPF TXT record if one already exists; do not publish multiple SPF records for the same hostname. Preserve Microsoft 365 MX records and existing mail-routing records.
+3. Apply `supabase/migrations/202612190001_separate_auth_and_email_verification.sql` after checking the current migration history. This migration preserves existing non-null `profiles.email_verified_at` values and existing orders.
+4. Only after the migration succeeds, open Supabase **Authentication → Sign In / Providers → Email**, keep Email enabled and turn **Confirm Email OFF**. This allows new customers to authenticate immediately after signup. The application-level verification timestamp remains unset until a customer redeems a Texas Ranch Meat verification link.
 5. Set Supabase Edge Function secrets:
    ```sh
    supabase secrets set RESEND_API_KEY=re_your_key
