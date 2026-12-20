@@ -49,22 +49,45 @@ Create a Supabase project, then configure the schema, Auth providers, Row Level 
 The WhatsApp inbox, automation, webhook, and sending functions are part of this same `main` branch. Follow `WHATSAPP.md` to apply the WhatsApp migration, deploy the Edge Functions, set Meta secrets in Supabase, connect the webhook, and enable the storefront chat button.
 
 
-## Customer registration and phone + PIN access (December 2026)
+## Customer registration, phone + PIN login, and email verification (December 2026)
 
-The current implementation adds a Supabase Auth email-verification registration flow and a server-side phone + PIN login endpoint.
+The application separates Supabase authentication from Texas Ranch Meat's order-eligibility email verification.
 
-1. Check `supabase migration list` before applying database changes. Do **not** run a blanket `supabase db push` if `202612090001_whatsapp_inbox_automation.sql` is still pending; that would apply WhatsApp tables before the agreed WhatsApp phase. Apply any missing foundational migrations `202611150001` through `202611150007` in timestamp order, then apply `202612170001_email_verified_phone_pin_auth.sql` in the Supabase SQL Editor. Keep the WhatsApp migration deferred. Reconcile migration history with the CLI before a later blanket push.
-2. Deploy the login Edge Function:
-   `supabase functions deploy phone-pin-login`
-3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://texasranchmeat.com` and allow the confirmation redirect `https://texasranchmeat.com/**` (also add the www domain if it is used).
-4. In Supabase **Authentication → SMTP Settings**, configure the verified mail provider for `orders@texasranchmeat.com`. If this mailbox is hosted on Google Workspace/Gmail, use its supported SMTP credentials or app password; never commit SMTP credentials to this repository.
-5. Set the sender name to **Texas Ranch Meat** and sender address to **orders@texasranchmeat.com**. Customize the Confirm Signup template with the Supabase confirmation URL.
-6. Keep email confirmations enabled. A new profile stores the phone number, email, name and optional delivery details; Supabase Auth stores the PIN as a password hash. The customer cannot sign in until the email is confirmed.
-7. Returning customer login accepts phone + PIN. The public `phone-pin-login` Edge Function performs the lookup server-side, checks email verification, applies a five-attempt/15-minute throttle and returns a Supabase Auth session only after password verification. It must remain deployed with JWT verification disabled because unauthenticated customers need to invoke it; credential verification and throttling happen inside the function.
-8. Never store PINs in `profiles`, browser storage, logs, or GitHub. The browser only submits the PIN over HTTPS to Supabase Auth through the Edge Function.
-9. Existing anonymous/provisional accounts created before this migration can be upgraded on the same browser/device if the customer still has that active session and registers using the same phone number. Accounts without that active session require an administrator-led reconciliation; do not create duplicate profiles or delete existing orders.
+### Required Supabase configuration
 
-**Deployment boundary:** GitHub Pages publishes the frontend and does not deploy Supabase SQL migrations, Auth SMTP settings, or Edge Functions. Those Supabase steps must be completed in the Supabase project separately. Do not accept real customer orders until the migration, SMTP delivery, login function, RLS policies and end-to-end tests have passed.
+1. In Supabase **Authentication → Sign In / Providers → Email**, keep Email enabled and turn **Confirm Email OFF**. This allows a new customer to authenticate immediately after signup. The application-level verification timestamp remains unset until the customer redeems a Texas Ranch Meat verification link.
+2. Set the Site URL to `https://texasranchmeat.com` in **Authentication → URL Configuration**.
+3. Configure the Resend sender domain `texasranchmeat.com`. Publish the exact SPF/DKIM records Resend provides in GoDaddy DNS. Preserve Microsoft 365 MX records and existing mail-routing records.
+4. Apply `supabase/migrations/202612190001_separate_auth_and_email_verification.sql` after checking the current migration history. This migration preserves existing non-null `profiles.email_verified_at` values and existing orders.
+5. Set Supabase Edge Function secrets:
+   ```sh
+   supabase secrets set RESEND_API_KEY=re_your_key
+   supabase secrets set RESEND_FROM_EMAIL=orders@texasranchmeat.com
+   supabase secrets set APP_BASE_URL=https://texasranchmeat.com
+   ```
+6. Deploy the functions:
+   ```sh
+   supabase functions deploy phone-pin-login
+   supabase functions deploy send-email-verification
+   supabase functions deploy verify-email
+   ```
+7. `phone-pin-login` and `verify-email` are public invocation endpoints and have JWT verification disabled in `supabase/config.toml`. Phone/PIN credentials are checked server-side with Supabase Auth and rate-limited. `send-email-verification` requires a valid customer JWT.
+8. Test with a new dedicated customer account. Confirm signup returns a session, the customer can sign in using phone/PIN before email verification, Resend delivers the link, the link can only be used once within 24 hours, and the profile's application verification timestamp changes only after successful redemption.
+9. Confirm that unverified users cannot create orders through either the storefront or direct database/API access. The existing database order trigger remains the final gate.
+10. Do not disable the database verification trigger, expose the Resend API key, or put a service-role key in frontend code.
+
+### Customer experience
+
+- Registration immediately establishes an authenticated session and retains phone/PIN sign-in.
+- A verification message is sent from **Texas Ranch Meat <orders@texasranchmeat.com>** using Resend.
+- Customers can sign in, browse, view orders and manage their profile while email verification is pending.
+- The account dock and My Profile expose a resend action. Sending is limited to five requests per user per hour.
+- The verification link expires after 24 hours and is single-use.
+- Checkout and the database both require `profiles.email_verified_at`.
+
+**Email operations:** Microsoft 365 remains the mailbox provider for ordinary business email. Resend sends the application's transactional verification messages. Do not replace or delete Microsoft 365 MX records.
+
+**Deployment boundary:** GitHub Pages deploys only the frontend. Apply the SQL migration, configure Supabase Auth, set Resend secrets and deploy Edge Functions separately. Do not treat a successful GitHub Pages workflow as proof that email delivery or Supabase backend deployment is complete.
 
 
 ## Google Address Validation — US rollout
