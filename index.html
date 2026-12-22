@@ -87,7 +87,7 @@
    <p class="auth-switch">New to the ranch? <button type="button" id="showRegistration" class="text-link">Create a profile</button></p>
   </form>
   <form id="profileCreateForm" hidden>
-   <p id="profileFormIntro">Create your account and sign in immediately with your phone number and PIN. Verify your email before placing your first order.</p>
+   <p id="profileFormIntro">Create your account and sign in immediately with your phone number and PIN. Accounts are optional; guest checkout is always available.</p>
    <div class="form-group"><label for="regName">Full name</label><input id="regName" autocomplete="name" required></div>
    <div class="form-group"><label for="regEmail">Email address</label><input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
    <div class="form-group"><label for="regPhone">Mobile phone number</label><input id="regPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(949) 295-4650" required></div>
@@ -96,11 +96,11 @@
    <div class="form-group"><label for="regAddress">Delivery street address <span class="optional-label">Optional</span></label><input id="regAddress" autocomplete="street-address" placeholder="Add this before checkout"></div>
    <div class="form-group"><label for="regZip">ZIP code <span class="optional-label">Optional</span></label><input id="regZip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="5-digit ZIP"></div>
    <label class="consent-row"><input id="regTermsConsent" type="checkbox" required><span>I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-   <p class="form-hint">Your PIN is securely managed by Supabase Auth and is never stored in your customer profile. Email verification is required for checkout, not sign-in.</p>
+   <p class="form-hint">Your PIN is securely managed by Supabase Auth and is never stored in your customer profile. Email verification is optional and never required for guest checkout.</p>
    <div class="row form-actions"><button type="submit" class="btn btn-sage">Create profile &amp; email me</button><button type="button" id="cancelProfile" class="btn btn-secondary">Back to sign in</button></div>
   </form>
   <p id="authMessage" role="status" aria-live="polite"></p>
-  <p class="auth-footnote">Sign in with your phone number and PIN. Verify your email before placing orders. For account recovery, contact <a href="mailto:orders@texasranchmeat.com">orders@texasranchmeat.com</a>.</p>
+  <p class="auth-footnote">Sign in with your phone number and PIN. Guest checkout is available without an account or email verification. For account recovery, contact <a href="mailto:orders@texasranchmeat.com">orders@texasranchmeat.com</a>.</p>
  </div>
 </section>
 <section id="customerDock" class="customer-dock" hidden><div><strong id="dockGreeting">Welcome</strong><span>You're signed in to Texas Ranch Meat.</span><button id="customerVerifyEmail" class="btn btn-secondary btn-sm" hidden>Verify email / Resend link</button></div><div class="dock-links"><a href="/orders/">My orders</a><a href="/profile/">My profile</a><a id="dockAdmin" href="/admin/" hidden>Ranch admin</a><button id="signOut" class="btn btn-secondary btn-sm">Sign out</button></div></section>
@@ -159,7 +159,7 @@ $("placeOrderBtn").onclick=async()=>{
   const {data,error}=await supabase.functions.invoke("create-guest-order",{body:{...fields,items:cart.map(x=>({product_id:x.id,quantity:x.qty})),payment_method:$("paymentMethod").value}});
   if(error)throw new Error(data?.message||error.message||"Guest checkout is unavailable.");
   if(!data?.order_id)throw new Error(data?.message||"The order could not be confirmed.");
-  const orderId=String(data.order_id);cart=[];renderBasket();msg.textContent="Order "+orderId.slice(0,8).toUpperCase()+" is reserved and awaiting "+data.payment_method+" payment confirmation. Please contact orders@texasranchmeat.com for current payment instructions and include your order number. Your order is not accepted until payment is confirmed.";
+  const orderId=String(data.order_id);cart=[];renderBasket();$("basket").hidden=false;msg.textContent="Order "+orderId.slice(0,8).toUpperCase()+" is reserved and awaiting "+data.payment_method+" payment confirmation. Please contact orders@texasranchmeat.com for current payment instructions and include your order number. Your order is not accepted until payment is confirmed.";
  }catch(e){msg.textContent=e.message||"Your order could not be placed. Please try again.";await loadCatalog();}
  finally{btn.disabled=false;}
 };
