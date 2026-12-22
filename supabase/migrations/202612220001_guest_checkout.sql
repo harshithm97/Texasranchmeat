@@ -139,3 +139,25 @@ create trigger trm_order_payment_acceptance
 before update of status,payment_status on public.orders
 for each row execute function public.guard_trm_order_payment_acceptance();
 revoke all on function public.guard_trm_order_payment_acceptance() from public, anon, authenticated;
+
+-- Release reserved stock if an unpaid guest order is cancelled or its Stripe session expires.
+create or replace function public.restore_trm_guest_order_stock_on_cancel()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if old.status='Awaiting Payment' and old.payment_status='Pending'
+     and new.status='Cancelled' then
+    update public.products p set stock=p.stock+items.quantity,updated_at=now()
+    from (
+      select product_id,sum(quantity)::integer as quantity
+      from public.order_items where order_id=new.id group by product_id
+    ) items
+    where p.id=items.product_id;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trm_restore_guest_stock_on_cancel on public.orders;
+create trigger trm_restore_guest_stock_on_cancel
+after update of status on public.orders
+for each row execute function public.restore_trm_guest_order_stock_on_cancel();
+revoke all on function public.restore_trm_guest_order_stock_on_cancel() from public, anon, authenticated;
