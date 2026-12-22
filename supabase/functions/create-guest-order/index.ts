@@ -19,7 +19,7 @@ Deno.serve(async req => {
     for(const key of required) if(typeof body[key]!=="string" || !body[key].trim()) return reply({message:"Complete your contact and delivery details."},400,origin);
     if(!Array.isArray(body.items)||!body.items.length) return reply({message:"Your basket is empty."},400,origin);
     if(!["Zelle","Venmo","Stripe"].includes(body.payment_method)) return reply({message:"Choose a supported payment method."},400,origin);
-    if(body.payment_method==="Stripe") return reply({message:"Card checkout is not active yet. Please choose Zelle or Venmo; Stripe must be configured before card payments can be accepted."},503,origin);
+    if(body.payment_method==="Stripe"&&!Deno.env.get("STRIPE_SECRET_KEY")) return reply({message:"Card checkout is not configured yet. Please choose Zelle or Venmo, or contact support."},503,origin);
     const googleKey=Deno.env.get("GOOGLE_MAPS_API_KEY");
     if(!googleKey) return reply({message:"Address verification is temporarily unavailable. Please try again later."},503,origin);
     const postal=String(body.zip).trim();
@@ -44,6 +44,24 @@ Deno.serve(async req => {
       p_lat:loc.latitude,p_lon:loc.longitude
     });
     if(error) throw error;
+    if(body.payment_method==="Stripe"){
+      const {data:order,error:readError}=await supabase.from("orders").select("total").eq("id",orderId).single();
+      if(readError||!order) throw new Error("Your order was reserved, but card checkout could not be prepared. Contact support with order "+String(orderId).slice(0,8)+".");
+      const form=new URLSearchParams();
+      form.set("mode","payment");form.set("success_url","https://texasranchmeat.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}");
+      form.set("cancel_url","https://texasranchmeat.com/?checkout=cancelled&order_id="+encodeURIComponent(orderId));
+      form.set("client_reference_id",orderId);form.set("customer_email",String(body.email).trim());
+      form.set("line_items[0][price_data][currency]","usd");
+      form.set("line_items[0][price_data][product_data][name]","Texas Ranch Meat order "+String(orderId).slice(0,8).toUpperCase());
+      form.set("line_items[0][price_data][unit_amount]",String(Math.round(Number(order.total)*100)));
+      form.set("line_items[0][quantity]","1");
+      form.set("metadata[order_id]",orderId);form.set("payment_intent_data[metadata][order_id]",orderId);
+      const stripe=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{"Authorization":"Bearer "+Deno.env.get("STRIPE_SECRET_KEY"),"Content-Type":"application/x-www-form-urlencoded"},body:form});
+      const session=await stripe.json();
+      if(!stripe.ok||!session.url) throw new Error("Card checkout could not be started. Please try Zelle or Venmo, or contact support.");
+      return reply({order_id:orderId,payment_status:"Pending",payment_method:"Stripe",checkout_url:session.url,
+        message:"Continue to Stripe to complete payment."},200,origin);
+    }
     return reply({order_id:orderId,payment_status:"Pending",payment_method:body.payment_method,
       message:"Your order is reserved and awaiting payment confirmation. It is not accepted for fulfillment until payment is confirmed."},200,origin);
   } catch(error) {
