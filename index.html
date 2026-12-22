@@ -159,7 +159,7 @@ $("placeOrderBtn").onclick=async()=>{
   const {data,error}=await supabase.functions.invoke("create-guest-order",{body:{...fields,items:cart.map(x=>({product_id:x.id,quantity:x.qty})),payment_method:$("paymentMethod").value}});
   if(error)throw new Error(data?.message||error.message||"Guest checkout is unavailable.");
   if(!data?.order_id)throw new Error(data?.message||"The order could not be confirmed.");
-  const orderId=String(data.order_id);cart=[];renderBasket();$("basket").hidden=false;msg.textContent="Order "+orderId.slice(0,8).toUpperCase()+" is reserved and awaiting "+data.payment_method+" payment confirmation. Please contact orders@texasranchmeat.com for current payment instructions and include your order number. Your order is not accepted until payment is confirmed.";
+  const orderId=String(data.order_id);cart=[];renderBasket();location.assign("/payment/?order="+encodeURIComponent(orderId));
  }catch(e){msg.textContent=e.message||"Your order could not be placed. Please try again.";await loadCatalog();}
  finally{btn.disabled=false;}
 };
