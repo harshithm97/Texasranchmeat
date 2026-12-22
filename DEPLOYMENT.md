@@ -146,3 +146,19 @@ Guest checkout is the default storefront order path. A customer can browse, add 
 - Zelle/Venmo remain pending until an authorized admin manually confirms funds received.
 - Stripe/card checkout, Stripe secrets, and Stripe webhook configuration are deferred. They are not required for this initial rollout.
 - GitHub Pages deployment does not apply the Supabase migration or deploy Edge Functions. Guest checkout will not work in production until the backend steps above are completed.
+
+
+### Zelle payment page and administrator-managed QR
+
+The guest checkout redirects to `/payment/?order=<order-id>` after the server reserves the order. The payment page retrieves the order total and payment instructions through the public `guest-payment-details` Edge Function. The order UUID is the lookup token; the function returns only the payment summary for an `Awaiting Payment` order and never exposes guest contact or delivery details.
+
+Administrators can configure the Zelle payment link and upload a PNG, JPG, or WebP QR image (maximum 5 MB) in Admin → Zelle payment page. The QR image is stored in the public-read `payment-assets` Supabase Storage bucket. Public read is required so customers can load the QR image; uploads and payment-settings changes are restricted by policies to users listed in `public.admin_users`.
+
+Apply the new migration `supabase/migrations/202612220002_zelle_payment_page.sql`, then deploy both public guest functions:
+
+```sh
+supabase functions deploy create-guest-order --no-verify-jwt
+supabase functions deploy guest-payment-details --no-verify-jwt
+```
+
+Configure the official Zelle link and QR image from the authenticated Admin workspace. The payment page displays the order number, exact amount, QR code and link. Customers can report that they have sent payment, but this does not mark the order paid; an administrator must verify receipt in Admin → Payment tracking. The order remains blocked from fulfillment until the admin confirms payment.
