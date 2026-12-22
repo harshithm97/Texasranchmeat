@@ -28,3 +28,6 @@ verify_jwt = false
 [functions.create-guest-order]
 verify_jwt = false
 
+
+[functions.guest-payment-details]
+verify_jwt = false
