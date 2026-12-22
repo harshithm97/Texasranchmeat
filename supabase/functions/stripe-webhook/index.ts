@@ -12,6 +12,10 @@ Deno.serve(async req=>{
   const raw=await req.text(),expected=await sign(secret,timestamp+"."+raw);
   if(!signatures.some(s=>safeEqual(s,expected)))return new Response("Invalid signature",{status:400});
   const event=JSON.parse(raw);
+  if(event.type==="checkout.session.expired"){
+    const session=event.data.object,orderId=session.metadata?.order_id||session.client_reference_id;
+    if(orderId){const service=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});const {error}=await service.from("orders").update({status:"Cancelled",updated_at:new Date().toISOString()}).eq("id",orderId).eq("payment_method","Stripe").eq("payment_status","Pending");if(error)throw error;}
+  }
   if(event.type==="checkout.session.completed"&&event.data?.object?.payment_status==="paid"){
     const session=event.data.object,orderId=session.metadata?.order_id||session.client_reference_id;
     if(!orderId)return new Response("Missing order reference",{status:400});
