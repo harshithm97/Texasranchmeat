@@ -9,14 +9,14 @@
 
 ## Current rollout status
 
-The frontend now uses the Supabase project configured in `js/supabase.js` for catalogue, customer profile, order and admin data. Guest checkout, payment-gated order acceptance, Stripe Checkout, and manual Zelle/Venmo confirmation are implemented in the repository. They are **not production-ready until the guest-checkout SQL migration, Supabase Edge Functions, Google and Stripe secrets, and Stripe webhook are deployed and end-to-end tested**. Customer accounts and email verification are optional and must not gate guest checkout. GitHub Pages publishes only static frontend files; it does not deploy Supabase resources. Do not accept real customer orders until those backend steps and end-to-end tests pass.
+The frontend now uses the Supabase project configured in `js/supabase.js` for catalogue, customer profile, order and admin data. Guest checkout, payment-gated order acceptance, and manual Zelle/Venmo confirmation are implemented in the repository. Stripe/card payments are intentionally deferred. Guest checkout is **not production-ready until the guest-checkout SQL migration, Supabase Edge Functions, and Google address-validation secret are deployed and end-to-end tested**. Customer accounts and email verification are optional and must not gate guest checkout. GitHub Pages publishes only static frontend files; it does not deploy Supabase resources. Do not accept real customer orders until those backend steps and end-to-end tests pass.
 
 1. Audit the 1.3 MB `data/ranch-state.json` file and public Git history. Determine whether it contains customer, order, phone, address, inventory, or other private business records. Preserve an authorized private backup before removing any sensitive data. Removing the current file alone does not remove it from Git history.
 2. Deploy and validate email-confirmed Supabase Auth with phone + PIN sign-in. WhatsApp verification remains deferred until the complete application dry run passes.
 3. Move customer, order, inventory, and admin data into Supabase. Enforce access with Row Level Security and server-side/Edge Function checks. Never put a Supabase service-role key in browser code.
 4. Remove browser-side admin authorization and public raw-GitHub state synchronization.
 5. Verify order creation, status changes, inventory updates, and admin permissions using separate customer/admin accounts.
-6. Deploy the guest checkout and verified Stripe webhook described below. Manual Zelle/Venmo orders must be confirmed by an administrator before fulfillment.
+6. Deploy guest checkout. Manual Zelle/Venmo orders must be confirmed by an administrator before fulfillment. Stripe is deferred and is not part of this rollout.
 7. Restore or replace the referenced `assets/logo.jpg` asset; the current repository tree does not contain an `assets` directory.
 8. Add automated tests, monitoring, backups, and a tested recovery procedure.
 
@@ -115,41 +115,34 @@ The delivery boundary is a **35-mile straight-line radius** from an approximate 
 The 35-mile test is straight-line radial distance, not driving distance. Road travel can be longer. The database trigger runs on new order inserts only; it does not revalidate existing orders or later updates. No new Edge Function is needed for this enforcement. The existing driver-route function remains solely for admin route optimization and uses the same approximate 75063 reference point.
 
 
-## Guest checkout and payment confirmation (December 22, 2026)
+## Guest checkout and manual payment confirmation (December 22, 2026)
 
-Guest checkout is the default storefront order path. A customer can browse, add items, enter contact and delivery details, and place an order without a Supabase Auth account, phone/PIN login, or email verification. Customer accounts remain optional for profile and order-history features.
+Guest checkout is the default storefront order path. A customer can browse, add items, enter contact and delivery details, and place an order without a Supabase Auth account, phone/PIN login, or email verification. Customer accounts remain optional for profile and order-history features. The initial payment rollout supports **Zelle and Venmo only**. Stripe/card payments are intentionally deferred.
 
 ### Required Supabase deployment
 
 1. Confirm the foundational customer/orders migrations and the Irving 75063 delivery-radius migration are already applied. Then apply `supabase/migrations/202612220001_guest_checkout.sql` in the Supabase SQL Editor. This migration makes `orders.customer_id` nullable, adds guest contact/address fields, stores verified coordinates, introduces the `Awaiting Payment` state, and prevents unpaid orders from moving into fulfillment.
-2. Set the server-only secrets (never commit these values):
+2. Set the Google Address Validation API key as a server-only Supabase secret:
    ```sh
    supabase secrets set GOOGLE_MAPS_API_KEY=your_google_server_key
-   supabase secrets set STRIPE_SECRET_KEY=sk_live_your_secret
-   supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
    ```
-   Use Stripe test keys and a test webhook secret for staging first.
+   Do not commit this value or expose it in browser code.
 3. Deploy the Edge Functions:
    ```sh
    supabase functions deploy create-guest-order --no-verify-jwt
-   supabase functions deploy stripe-webhook --no-verify-jwt
    supabase functions deploy driver-route
    ```
-4. In Stripe Dashboard, add a webhook endpoint:
-   `https://fptpypybmsyejhbqibku.supabase.co/functions/v1/stripe-webhook`
-   Subscribe to `checkout.session.completed`. Copy the endpoint's signing secret into `STRIPE_WEBHOOK_SECRET`.
-5. Confirm `create-guest-order` and `stripe-webhook` are configured with JWT verification disabled in `supabase/config.toml`. The guest endpoint validates delivery addresses with Google server-side and creates the order through a service-role-only database function. The webhook verifies Stripe's signature and only then marks a Stripe order paid.
-6. Zelle and Venmo guest orders are created as `Awaiting Payment` / `Pending`. An authorized admin must manually mark payment as Paid in Admin → Payments. The database blocks fulfillment status changes until payment is Paid.
-7. Add the official Zelle recipient and Venmo business handle to the customer-facing payment instructions before accepting manual-payment orders. They have not been configured in this repository.
-8. Test guest checkout in staging for Zelle, Venmo, Stripe success, Stripe cancellation, invalid address, outside-radius address, out-of-stock item, duplicate submissions, and payment webhook retries. Confirm that a guest order cannot move to Received/Packaged until payment is confirmed.
-9. Test a paid guest order in Admin → Delivery Operations. Guest orders use the server-validated address coordinates and should appear in routing only after payment is confirmed.
+4. Confirm `create-guest-order` is configured with JWT verification disabled in `supabase/config.toml`. The guest endpoint validates delivery addresses with Google server-side and creates the order through a service-role-only database function.
+5. Zelle and Venmo guest orders are created as `Awaiting Payment` / `Pending`. An authorized admin must manually mark payment as Paid in Admin → Payments. The database blocks fulfillment status changes until payment is Paid.
+6. Add the official Zelle recipient and Venmo business handle to the customer-facing payment instructions before accepting manual-payment orders. They have not been configured in this repository.
+7. Test guest checkout in staging for Zelle, Venmo, invalid address, outside-radius address, out-of-stock item, duplicate submissions, and manual payment confirmation. Confirm that a guest order cannot move to Received/Packaged until payment is confirmed.
+8. Test a paid guest order in Admin → Delivery Operations. Guest orders use the server-validated address coordinates and should appear in routing only after payment is confirmed.
 
 ### Payment security and limits
 
 - Prices, pack weights, inventory and totals are recalculated server-side from the live catalogue.
 - Delivery address and coordinates are revalidated by Google Address Validation before the order RPC runs; the database independently enforces the 35-mile Irving delivery boundary.
 - Guest orders are never tied to a fake customer account. Customer account creation is optional.
-- A browser redirect from Stripe is not proof of payment. Only the verified Stripe webhook marks a Stripe order Paid.
 - Zelle/Venmo remain pending until an authorized admin manually confirms funds received.
-- The repository contains no Stripe secret or webhook secret. If these secrets are missing, card checkout returns a configuration error; do not enable live card checkout until a test webhook has passed.
+- Stripe/card checkout, Stripe secrets, and Stripe webhook configuration are deferred. They are not required for this initial rollout.
 - GitHub Pages deployment does not apply the Supabase migration or deploy Edge Functions. Guest checkout will not work in production until the backend steps above are completed.
