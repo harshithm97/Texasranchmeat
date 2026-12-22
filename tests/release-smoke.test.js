@@ -129,5 +129,10 @@ test("guest checkout is available without account or email verification", async 
   assert.match(migration, /customer_id drop not null/);
   assert.match(migration, /Awaiting Payment/);
   assert.match(migration, /Payment must be confirmed before an order can be accepted/);
-  assert.match(config, /\[functions\.create-guest-order\][\s\S]*verify_jwt = false/);\n  assert.match(config, /\[functions\.stripe-webhook\][\s\S]*verify_jwt = false/);\n  const webhook = await read("supabase/functions/stripe-webhook/index.ts");\n  assert.match(webhook, /Stripe-Signature/);\n  assert.match(webhook, /STRIPE_WEBHOOK_SECRET/);\n  assert.ok(webhook.includes("checkout.session.completed"));
+  assert.match(config, /\[functions\.create-guest-order\][\s\S]*verify_jwt = false/);
+  assert.match(config, /\[functions\.stripe-webhook\][\s\S]*verify_jwt = false/);
+  const webhook = await read("supabase/functions/stripe-webhook/index.ts");
+  assert.match(webhook, /Stripe-Signature/);
+  assert.match(webhook, /STRIPE_WEBHOOK_SECRET/);
+  assert.ok(webhook.includes("checkout.session.completed"));
 });
