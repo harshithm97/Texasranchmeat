@@ -73,7 +73,7 @@ The application separates Supabase authentication from Texas Ranch Meat's order-
    ```
 7. `phone-pin-login` and `verify-email` are public invocation endpoints and have JWT verification disabled in `supabase/config.toml`. Phone/PIN credentials are checked server-side with Supabase Auth and rate-limited. `send-email-verification` requires a valid customer JWT.
 8. Test with a new dedicated customer account. Confirm signup returns a session, the customer can sign in using phone/PIN before email verification, Resend delivers the link, the link can only be used once within 24 hours, and the profile's application verification timestamp changes only after successful redemption.
-9. Confirm that unverified users cannot create orders through either the storefront or direct database/API access. The existing database order trigger remains the final gate.
+9. Confirm that guest orders work without a user session or email verification. The legacy account-based order path remains separate; guest delivery and payment checks are enforced server-side.
 10. Do not disable the database verification trigger, expose the Resend API key, or put a service-role key in frontend code.
 
 ### Customer experience
