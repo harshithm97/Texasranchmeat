@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f2e9"><title>Complete Payment | Texas Ranch Meat</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/premium-experience.css?v=20261217"><link rel="stylesheet" href="../css/experience-2026.css?v=20261217-full"><style>
+body{background:#f5f2e9}.payment-wrap{max-width:760px;margin:3rem auto;padding:0 1rem}.payment-card{background:#fff;border:1px solid #e6e0d4;border-radius:24px;padding:clamp(1.25rem,4vw,2.5rem);box-shadow:0 18px 50px #29321d12}.payment-total{font-size:2.5rem;font-weight:750;color:#293b2d;margin:.25rem 0 1.5rem}.payment-qr{display:block;width:min(100%,320px);aspect-ratio:1;object-fit:contain;margin:1.25rem auto;background:#fff;border:1px solid #eee;border-radius:16px;padding:.5rem}.payment-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}.payment-note{background:#f3f5ef;border-radius:14px;padding:1rem;margin:1rem 0}.muted{color:#667064}.payment-state{min-height:2rem}
+</style></head><body><header class="ranch-header"><a href="/" class="brand-link"><img src="../assets/logo.svg" class="brand-logo" alt="Texas Ranch Meat"><span>Texas Ranch Meat</span></a><nav class="ranch-nav"><a href="/">Storefront</a></nav></header>
+<main class="payment-wrap"><section class="payment-card"><span class="eyebrow dark-eyebrow">ORDER PAYMENT</span><h1>Complete your payment.</h1><p class="muted">Your order is reserved. Follow the instructions below, then let us know when you have sent payment.</p><div id="paymentLoading" role="status">Loading your secure payment details…</div><div id="paymentContent" hidden><p class="muted">Order reference</p><h2 id="orderNumber"></h2><p class="muted">Amount due</p><div class="payment-total" id="orderTotal"></div><div id="zelleInstructions"><h2>Pay with Zelle</h2><p>Scan this QR code in your banking app, or open the payment link below.</p><img id="zelleQr" class="payment-qr" alt="Texas Ranch Meat Zelle QR code" hidden><p id="qrMissing" class="muted">The Zelle QR code is not available yet. Please contact orders@texasranchmeat.com for payment instructions.</p><div class="payment-actions"><a id="zelleLink" class="btn btn-sage" target="_blank" rel="noopener" hidden>Open Zelle payment link</a></div></div><div id="venmoInstructions" hidden><h2>Pay with Venmo</h2><p>Please contact <a href="mailto:orders@texasranchmeat.com">orders@texasranchmeat.com</a> for the official Venmo payment details and include your order number.</p></div><div class="payment-note"><strong>Important</strong><p>Your order is not accepted for fulfillment until an administrator confirms that payment has arrived. Please include the order number in your payment note.</p></div><button id="paymentSent" class="btn btn-sage" type="button">I've completed the payment</button><p id="paymentStatus" class="payment-state" role="status" aria-live="polite"></p></div></section></main>
+<script type="module">
+import {supabase} from "../js/supabase.js";
+const $=id=>document.getElementById(id);
+async function init(){
+ const orderId=new URLSearchParams(location.search).get("order");
+ if(!orderId||!/^[0-9a-f-]{36}$/i.test(orderId))throw new Error("This payment link is incomplete. Please return to the store and contact support.");
+ const {data,error}=await supabase.functions.invoke("guest-payment-details",{body:{order_id:orderId}});
+ if(error)throw new Error(data?.message||error.message||"We could not load this payment.");
+ if(!data?.order)throw new Error(data?.message||"This order is no longer awaiting payment.");
+ $("orderNumber").textContent="#"+orderId.slice(0,8).toUpperCase();
+ $("orderTotal").textContent="$"+Number(data.order.total).toFixed(2);
+ $("zelleInstructions").hidden=data.order.payment_method!=="Zelle";
+ $("venmoInstructions").hidden=data.order.payment_method!=="Venmo";
+ if(data.settings?.zelle_qr_url){$("zelleQr").src=data.settings.zelle_qr_url;$("zelleQr").hidden=false;$("qrMissing").hidden=true;}
+ if(data.settings?.zelle_link){$("zelleLink").href=data.settings.zelle_link;$("zelleLink").hidden=false;}
+ $("paymentLoading").hidden=true;$("paymentContent").hidden=false;
+ $("paymentSent").onclick=()=>{$("paymentStatus").textContent="Thank you. Your payment notification is noted. The team will verify receipt and update your order. Your order remains pending until then."; $("paymentSent").disabled=true;};
+}
+init().catch(e=>{$("paymentLoading").textContent=e.message||"Payment details are temporarily unavailable. Contact orders@texasranchmeat.com.";});
+</script></body></html>
