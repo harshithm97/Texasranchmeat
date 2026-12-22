@@ -123,3 +123,19 @@ end; $$;
 
 revoke all on function public.place_guest_order(jsonb,text,text,text,text,text,text,text,text,double precision,double precision) from public, anon, authenticated;
 grant execute on function public.place_guest_order(jsonb,text,text,text,text,text,text,text,text,double precision,double precision) to service_role;
+
+-- Do not allow unpaid orders to enter fulfillment stages.
+create or replace function public.guard_trm_order_payment_acceptance()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if new.status not in ('Awaiting Payment','Cancelled') and new.payment_status <> 'Paid' then
+    raise exception 'Payment must be confirmed before an order can be accepted for fulfillment.';
+  end if;
+  return new;
+end; $$;
+drop trigger if exists trm_order_payment_acceptance on public.orders;
+create trigger trm_order_payment_acceptance
+before update of status,payment_status on public.orders
+for each row execute function public.guard_trm_order_payment_acceptance();
+revoke all on function public.guard_trm_order_payment_acceptance() from public, anon, authenticated;
