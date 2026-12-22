@@ -43,11 +43,8 @@ Deno.serve(async req => {
       p_lat:loc.latitude,p_lon:loc.longitude
     });
     if(error) throw error;
-    return reply({order_id:orderId,payment_status:"Pending",payment_method:"Stripe",checkout_url:session.url,
-        message:"Continue to Stripe to complete payment."},200,origin);
-    }
     return reply({order_id:orderId,payment_status:"Pending",payment_method:body.payment_method,
-      message:"Your order is reserved and awaiting payment confirmation. It is not accepted for fulfillment until payment is confirmed."},200,origin);
+      message:"Your order is reserved. Continue to the payment page to view instructions."},200,origin);
   } catch(error) {
     console.error("Guest checkout failed",error);
     return reply({message:error instanceof Error?error.message:"We could not place your order. Please try again."},400,origin);
