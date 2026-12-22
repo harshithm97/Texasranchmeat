@@ -122,6 +122,9 @@ test("guest checkout is available without account or email verification", async 
   assert.match(home, /create-guest-order/);
   assert.doesNotMatch(home, /if\(!user\)\{pendingProduct=b\.dataset\.buy;openAuth\(\);return;/);
   assert.match(endpoint, /place_guest_order/);
+  assert.match(endpoint, /api\\.stripe\\.com\\/v1\\/checkout\\/sessions/);
+  assert.match(endpoint, /STRIPE_SECRET_KEY/);
+  assert.match(home, /location\\.assign\\(data\\.checkout_url\\)/);
   assert.match(endpoint, /addressvalidation\.googleapis\.com/);
   assert.match(migration, /customer_id drop not null/);
   assert.match(migration, /Awaiting Payment/);
