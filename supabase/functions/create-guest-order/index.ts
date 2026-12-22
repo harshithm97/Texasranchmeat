@@ -58,7 +58,7 @@ Deno.serve(async req => {
       form.set("metadata[order_id]",orderId);form.set("payment_intent_data[metadata][order_id]",orderId);
       const stripe=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{"Authorization":"Bearer "+Deno.env.get("STRIPE_SECRET_KEY"),"Content-Type":"application/x-www-form-urlencoded"},body:form});
       const session=await stripe.json();
-      if(!stripe.ok||!session.url) throw new Error("Card checkout could not be started. Please try Zelle or Venmo, or contact support.");
+      if(!stripe.ok||!session.url){await supabase.from("orders").update({status:"Cancelled",updated_at:new Date().toISOString()}).eq("id",orderId).eq("payment_status","Pending");throw new Error("Card checkout could not be started. Please try Zelle or Venmo, or contact support.");}
       return reply({order_id:orderId,payment_status:"Pending",payment_method:"Stripe",checkout_url:session.url,
         message:"Continue to Stripe to complete payment."},200,origin);
     }
