@@ -87,7 +87,7 @@ declare
   v_order_id uuid;
 begin
   if p_payment_method not in ('Zelle','Venmo','Stripe') then raise exception 'Choose a supported payment method.'; end if;
-  if length(trim(coalesce(p_name,''))) < 2 or p_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$'
+  if length(trim(coalesce(p_name,''))) < 2 or p_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$'
     or length(regexp_replace(coalesce(p_phone,''),'[^0-9]','','g')) not between 10 and 15 then
     raise exception 'Enter a valid name, email address, and phone number.';
   end if;
