@@ -23,7 +23,7 @@ Deno.serve(async req => {
     const googleKey=Deno.env.get("GOOGLE_MAPS_API_KEY");
     if(!googleKey) return reply({message:"Address verification is temporarily unavailable. Please try again later."},503,origin);
     const postal=String(body.zip).trim();
-    if(!/^\\d{5}(-\\d{4})?$/.test(postal) || !/^[A-Z]{2}$/i.test(String(body.state).trim())) return reply({message:"Enter a valid state and ZIP code."},400,origin);
+    if(!/^\d{5}(-\d{4})?$/.test(postal) || !/^[A-Z]{2}$/i.test(String(body.state).trim())) return reply({message:"Enter a valid state and ZIP code."},400,origin);
     const google=await fetch("https://addressvalidation.googleapis.com/v1:validateAddress?key="+encodeURIComponent(googleKey),{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({address:{regionCode:"US",addressLines:[String(body.address).trim()],locality:String(body.city).trim(),administrativeArea:String(body.state).trim().toUpperCase(),postalCode:postal},enableUspsCass:true})
