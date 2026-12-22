@@ -71,7 +71,7 @@ test("customer navigation is hidden until authentication and protected routes re
   assert.match(home, /ordersLink\.hidden=false/);
   assert.match(home, /params\.get\("login"\)==="1"/);
   assert.match(home, /params\.get\("next"\)/);
-  assert.ok(home.includes("location.assign(data.checkout_url)"));
+  assert.match(home, /location\.assign\("\/payment\/\?order="/);
   assert.match(navigation, /requireUser\(\)/);
   assert.match(navigation, /if \(user\)/);
   assert.match(navigation, /if \(isAdmin\)/);
@@ -133,4 +133,23 @@ test("guest checkout is available without account or email verification", async 
   assert.doesNotMatch(config, /stripe-webhook/);
   assert.match(home, /Zelle — manual confirmation/);
   assert.match(home, /Venmo — manual confirmation/);
+});
+
+test("guest payment page displays admin-managed Zelle link and QR", async () => {
+  const home = await read("index.html");
+  const payment = await read("payment/index.html");
+  const admin = await read("admin/index.html");
+  const migration = await read("supabase/migrations/202612220002_zelle_payment_page.sql");
+  const endpoint = await read("supabase/functions/guest-payment-details/index.ts");
+  const config = await read("supabase/config.toml");
+  assert.match(home, /\/payment\/\?order=/);
+  assert.match(payment, /zelleQr/);
+  assert.match(payment, /zelleLink/);
+  assert.match(payment, /orderTotal/);
+  assert.match(admin, /zelleQrUpload/);
+  assert.match(admin, /payment-assets/);
+  assert.match(migration, /Admins upload payment assets/);
+  assert.match(migration, /Public can view payment assets/);
+  assert.match(endpoint, /Awaiting Payment/);
+  assert.match(config, /\[functions\.guest-payment-details\][\s\S]*verify_jwt = false/);
 });
